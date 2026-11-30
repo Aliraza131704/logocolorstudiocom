@@ -179,15 +179,6 @@ function Page() {
         <h2 id="sitemap-legal" className="text-2xl font-bold">Policies</h2>
         <LinkList items={LEGAL} />
       </section>
-
-      <section aria-labelledby="sitemap-xml" className="mt-12">
-        <h2 id="sitemap-xml" className="text-2xl font-bold">XML sitemap</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Search engines can crawl the machine-readable version at{" "}
-          <a href="/sitemap.xml" className="text-primary hover:underline">/sitemap.xml</a>, or read it through the{" "}
-          <a href="/robots.txt" className="text-primary hover:underline">robots.txt</a> file.
-        </p>
-      </section>
       <PageExtras o={o} />
     </div>
   );
