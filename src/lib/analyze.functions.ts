@@ -100,8 +100,10 @@ export const detectCms = createServerFn({ method: "POST" })
   });
 
 export const detectShopify = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => input.parse(d))
+  .inputValidator((d: unknown) => captchaInput.parse(d))
   .handler(async ({ data }) => {
+    const { verifyRecaptcha } = await import("./forms.server");
+    if (!(await verifyRecaptcha(data.token, "shopify"))) throw new Error("Please tick \"I'm not a robot\" and try again.");
     const { m, page } = await load(data.url, { rootOnly: true });
     const d = await import("./detect.server");
     return d.runShopify(m, page);

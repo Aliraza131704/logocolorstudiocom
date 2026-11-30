@@ -11,6 +11,7 @@ import { pageHead } from "@/lib/seo";
 import { getPublicSetting } from "@/lib/content.functions";
 import { TOOL_CONTENT_KEY, toolOverride, withMeta } from "@/lib/tool-overrides";
 import { PAGE_META } from "@/lib/page-meta";
+import { RecaptchaCheckbox } from "@/components/site/RecaptchaCheckbox";
 
 const FAQS: Faq[] = TOOL_GUIDES["shopify-theme-detector"].faqs;
 
@@ -35,14 +36,19 @@ function Page() {
   const [res, setRes] = useState<Res | null>(null);
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
   const run = async (url: string) => {
+    if (!captcha) { setErr("Please tick \"I'm not a robot\" first."); return; }
     setLoading(true); setErr(""); setRes(null);
-    try { setRes(await fn({ data: { url } })); } catch (e) { setErr(e instanceof Error ? e.message : "Detection failed."); }
+    try { setRes(await fn({ data: { url, token: captcha } })); } catch (e) { setErr(e instanceof Error ? e.message : "Detection failed."); }
     setLoading(false);
+    setCaptchaReset((n) => n + 1);
   };
   return (
     <ToolLayout override={o} slug="shopify-theme-detector" title={TOOL_GUIDES["shopify-theme-detector"].title} intro="See which theme a Shopify store uses, its version and the apps it runs." faqs={FAQS} about={<About />}>
       <UrlForm onSubmit={run} loading={loading} placeholder="store.com" cta="Detect theme" />
+      <div className="mt-4"><RecaptchaCheckbox onToken={setCaptcha} resetKey={captchaReset} /></div>
       {loading && <ResultSkeleton />}
       {err && <ErrorNote msg={err} />}
       {res && !res.isShopify && <ErrorNote msg="This site doesn't appear to be a Shopify store. Try the CMS Detector to find its platform." />}

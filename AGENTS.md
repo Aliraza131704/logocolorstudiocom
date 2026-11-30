@@ -24,7 +24,7 @@
 - URL tools fetch in `createServerFn` handlers (src/lib/analyze.functions.ts) with URL validation, the fail-closed consume_site_check limit (per visitor and target site), homepage-only detector targets and safeFetch (DNS-screened public hosts, manually re-validated redirects); never fetch third-party sites from the browser (CORS) and never use raw fetch on user URLs, to block internal-network requests.
 - Public SSR reads (blog, pages, settings) go through src/lib/content.functions.ts using a publishable server client; admin writes use the browser client under RLS (`has_role` admin).
 - The 1,000 gallery palettes are generated deterministically in src/lib/palettes.ts (no DB rows); only likes live in the database, keyed by slug — never change the generator seed or slugs break.
-- Ad slots render admin-pasted code via AdSlot; keep reserved min-heights to avoid layout shift.
+- Ad slots render admin code via AdSlot with reserved min-heights (no layout shift).
 - Download sponsor transitions are centralized in download-catalog helpers so the UI and tests agree: videos require continuous playback completion, website sponsors require successfully opening a new tab, banners allow immediate continue, and AdSense stays independent of download access. Never reward Google ad clicks or views with transferable ZIPs; external page loading cannot be verified cross-origin.
 - Download ZIPs and previews use Lovable Assets pointers; this is a browser-level access flow, not DRM or a private-file security boundary, because CDN files are publicly accessible.
 - The editable download catalog is validated JSON in the existing owner-write site_settings table; public SSR lists through content.functions.ts and owner CRUD uses browser RLS. Each asset has its own playback unlock, with optional video override and a shared sponsor fallback.
@@ -37,4 +37,4 @@
 - Named colors live in src/lib/color-names.ts; all other /colors/{slug} values are computed from the HEX so codes cannot drift.
 - Site translation is opt-in, browser-side Google website translation driven by the googtrans cookie (src/components/site/SiteTranslate.tsx, rules in src/lib/languages.ts); English SSR pages remain the only indexed version, and tool workspaces/admin are marked notranslate because translated text nodes go stale under React updates.
 - Page titles/descriptions come from src/lib/page-meta.ts (limits tested); Admin overrides win via withMeta.
-- Public forms insert via submitForm (forms.functions.ts) after a visible reCAPTCHA v2 checkbox check (CMS Detector also verifies one before fetching); no anon insert policies, so spam checks can't be bypassed.
+- Public forms insert via submitForm (forms.functions.ts) after a visible reCAPTCHA v2 checkbox check; no anon insert policies, so spam checks can't be bypassed; CMS/Shopify detectors verify one before fetching.
