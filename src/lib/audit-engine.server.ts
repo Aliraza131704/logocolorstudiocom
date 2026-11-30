@@ -5,12 +5,17 @@ import { crawlUrl } from "./audit-crawl";
 import { inspectAuditPage } from "./audit-checks";
 import { MAX_AUDIT_LINKS, summarizeAudit, type AuditFinding, type AuditOptions, type AuditReport } from "./audit-types";
 
-export async function consumeAuditRequest() {
+export async function consumeAuditRequest(rawTarget: string) {
+  const host = publicWebsiteUrl(rawTarget).hostname.toLowerCase();
   const ip = getRequestHeader("cf-connecting-ip") || getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin.rpc("consume_audit_request", { _ip: ip });
   if (error) throw new Error("Audit request checks are temporarily unavailable. Please try again later.");
   if (!data) throw new Error("Too many audits. Please wait a minute before starting another scan.");
+  // Shared per-website cap so the auditor cannot be used to flood any one site.
+  const target = await supabaseAdmin.rpc("consume_audit_target", { _host: host });
+  if (target.error) throw new Error("Audit request checks are temporarily unavailable. Please try again later.");
+  if (!target.data) throw new Error("This website has been audited many times recently. Please try again in a few minutes.");
 }
 
 export async function runWebsiteAudit(options: AuditOptions): Promise<AuditReport> {

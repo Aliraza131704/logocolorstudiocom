@@ -11,7 +11,7 @@
 
 ## Project rules
 - Expanded tool guides use shared browser-safe editorial content and ToolGuide figures, with the same FAQ data in page content and structured metadata; keep guide changes separate from tool algorithms.
-- Website Auditor uses a bounded static-HTML engine with its own DNS-screened, manual-redirect fetcher and atomic request limit; unsupported rendered checks never affect scores. This prevents invented measurements and unsafe secondary fetches without altering other tools.
+- Website Auditor uses a bounded static-HTML engine with its own DNS-screened, manual-redirect fetcher and atomic per-visitor and per-target-site request limits; unsupported rendered checks never affect scores. Prevents invented measurements, unsafe fetches and flooding of target sites.
 - Site-wide audits are browser-orchestrated, paced small batches with a capped discovery queue, same-origin sitemap/link discovery and explicit partial reports; retain per-invocation safety limits to avoid long-running requests and unrestricted crawling.
 - Auditor report history is explicitly browser-local (maximum ten reports), not account-backed; CSV escapes spreadsheet formulas and PDF exports carry coverage and evidence so reports remain portable and honest.
 - Palette indexing: all 1,000 palettes are indexable (no noindex) and listed in the sitemap; the stable 150-palette featured selection (base names only) separately drives the homepage strip, gallery copy and share-image coverage, so existing slugs never change.

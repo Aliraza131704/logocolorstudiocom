@@ -400,6 +400,7 @@ export type Database = {
     }
     Functions: {
       consume_audit_request: { Args: { _ip: string }; Returns: boolean }
+      consume_audit_target: { Args: { _host: string }; Returns: boolean }
       consume_site_check: {
         Args: { _host: string; _ip: string }
         Returns: boolean

@@ -82,7 +82,7 @@ export const auditWebsite = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => auditInput.parse(d))
   .handler(async ({ data }) => {
     const engine = await import("./audit-engine.server");
-    await engine.consumeAuditRequest();
+    await engine.consumeAuditRequest(data.url);
     return engine.runWebsiteAudit(data);
   });
 
