@@ -144,6 +144,70 @@ function Dashboard() {
           {Object.keys(data.usage).length === 0 && <p className="text-sm text-muted-foreground">No tool usage yet.</p>}
         </div>
       </div>
+      <MonthlyReport />
+    </div>
+  );
+}
+
+function monthOptions() {
+  const out: string[] = [];
+  const d = new Date();
+  for (let i = 0; i < 12; i++) {
+    const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 1));
+    out.push(m.toISOString().slice(0, 7));
+  }
+  return out;
+}
+
+function MonthlyReport() {
+  const months = monthOptions();
+  const [month, setMonth] = useState(months[0]);
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin-month-report", month],
+    queryFn: async () => {
+      const [y, m] = month.split("-").map(Number);
+      const from = new Date(Date.UTC(y, m - 1, 1)).toISOString();
+      const to = new Date(Date.UTC(y, m, 1)).toISOString();
+      const c = async (t: "palette_likes" | "subscribers" | "contact_messages" | "giveaway_entries") =>
+        (await supabase.from(t).select("*", { count: "exact", head: true }).gte("created_at", from).lt("created_at", to)).count ?? 0;
+      const visits = (await supabase.from("events").select("*", { count: "exact", head: true }).eq("kind", "visit").gte("created_at", from).lt("created_at", to)).count ?? 0;
+      const posts = (await supabase.from("blog_posts").select("*", { count: "exact", head: true }).eq("status", "published").gte("published_at", from).lt("published_at", to)).count ?? 0;
+      const { data: tools } = await supabase.from("events").select("name").eq("kind", "tool").gte("created_at", from).lt("created_at", to).limit(10000);
+      const usage: Record<string, number> = {};
+      (tools ?? []).forEach((t) => (usage[t.name] = (usage[t.name] ?? 0) + 1));
+      return { visits, toolUses: tools?.length ?? 0, posts, subs: await c("subscribers"), msgs: await c("contact_messages"), likes: await c("palette_likes"), entries: await c("giveaway_entries"), usage };
+    },
+  });
+  const label = new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const exportCsv = () => {
+    if (!data) return;
+    const rows: (string | number)[][] = [["Report", label], [], ["Metric", "Count"], ["Page views", data.visits], ["Tool uses", data.toolUses], ["Blog posts published", data.posts], ["New subscribers", data.subs], ["Messages", data.msgs], ["Palette likes", data.likes], ["Giveaway entries", data.entries], [], ["Tool", "Uses"], ...Object.entries(data.usage).sort((a, b) => b[1] - a[1])];
+    download(`logocolorstudio-report-${month}.csv`, rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n"), "text/csv");
+  };
+  return (
+    <div className="rounded-2xl border bg-card p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-semibold">Monthly report</h2>
+        <div className="flex gap-2">
+          <Select value={month} onValueChange={setMonth}>
+            <SelectTrigger className="w-44" aria-label="Report month"><SelectValue /></SelectTrigger>
+            <SelectContent>{months.map((m) => <SelectItem key={m} value={m}>{new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}</SelectItem>)}</SelectContent>
+          </Select>
+          <Button variant="outline" onClick={exportCsv} disabled={!data}>Download CSV</Button>
+        </div>
+      </div>
+      {isLoading || !data ? <div className="mt-4 h-24 animate-pulse rounded-xl bg-muted" /> : (
+        <>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Stat label="Page views" value={data.visits} /><Stat label="Tool uses" value={data.toolUses} /><Stat label="Blog posts published" value={data.posts} /><Stat label="New subscribers" value={data.subs} />
+            <Stat label="Messages" value={data.msgs} /><Stat label="Palette likes" value={data.likes} /><Stat label="Giveaway entries" value={data.entries} />
+          </div>
+          <div className="mt-5 space-y-1 text-sm">
+            {Object.entries(data.usage).sort((a, b) => b[1] - a[1]).map(([k, v]) => <div key={k} className="flex justify-between border-b py-1"><span>{k}</span><span>{v}</span></div>)}
+            {data.toolUses === 0 && <p className="text-muted-foreground">No tool usage this month.</p>}
+          </div>
+        </>
+      )}
     </div>
   );
 }
