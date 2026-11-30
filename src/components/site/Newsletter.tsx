@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { submitForm } from "@/lib/forms.functions";
+import { recaptchaToken } from "@/lib/recaptcha";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -15,9 +16,9 @@ export function Newsletter() {
     const p = schema.safeParse(email);
     if (!p.success) return toast.error("Please enter a valid email address.");
     setBusy(true);
-    const { error } = await supabase.from("subscribers").insert({ email: p.data.toLowerCase() });
+    const res = await recaptchaToken("subscribe").then((token) => submitForm({ data: { kind: "subscribe", token, data: { email: p.data } } })).catch(() => ({ ok: false, error: "failed" as const }));
     setBusy(false);
-    if (error && !error.message.includes("duplicate")) return toast.error("Could not subscribe. Try again.");
+    if (!res.ok) return toast.error(res.error === "captcha" ? "Spam check failed. Please try again." : "Could not subscribe. Try again.");
     toast.success("You're subscribed. Thanks!");
     setEmail("");
   };
