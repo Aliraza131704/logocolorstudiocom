@@ -37,4 +37,4 @@
 - Named colors live in src/lib/color-names.ts; all other /colors/{slug} values are computed from the HEX so codes cannot drift.
 - Site translation is opt-in, browser-side Google website translation driven by the googtrans cookie (src/components/site/SiteTranslate.tsx, rules in src/lib/languages.ts); English SSR pages remain the only indexed version, and tool workspaces/admin are marked notranslate because translated text nodes go stale under React updates.
 - Page titles/descriptions come from src/lib/page-meta.ts (limits tested); Admin overrides win via withMeta.
-- Public forms insert via submitForm (forms.functions.ts) after a visible reCAPTCHA v2 checkbox check; no anon insert policies, so spam checks can't be bypassed; detectors stay captcha-free by owner choice.
+- Public forms insert via submitForm (forms.functions.ts) with server-side validation; no anon insert policies. reCAPTCHA removed site-wide by owner choice.

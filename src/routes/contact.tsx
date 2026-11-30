@@ -6,7 +6,6 @@ import { Mail } from "lucide-react";
 import { getPage } from "@/lib/content.functions";
 import { CmsPage } from "@/components/site/CmsPage";
 import { submitForm } from "@/lib/forms.functions";
-import { RecaptchaCheckbox } from "@/components/site/RecaptchaCheckbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,8 +29,6 @@ function Page() {
   const p = Route.useLoaderData();
   const [f, setF] = useState({ name: "", email: "", subject: "", message: "" });
   const [busy, setBusy] = useState(false);
-  const [captcha, setCaptcha] = useState("");
-  const [captchaReset, setCaptchaReset] = useState(0);
   const [website, setWebsite] = useState("");
   const [sent, setSent] = useState(false);
   const submit = async (e: React.FormEvent) => {
@@ -39,11 +36,9 @@ function Page() {
     if (website) { setSent(true); return; }
     const r = schema.safeParse(f);
     if (!r.success) return toast.error(r.error.issues[0].message);
-    if (!captcha) return toast.error("Please tick \"I'm not a robot\" first.");
     setBusy(true);
-    const res = await submitForm({ data: { kind: "contact", token: captcha, data: r.data } }).catch(() => ({ ok: false, error: "failed" as const }));
+    const res = await submitForm({ data: { kind: "contact", data: r.data } }).catch(() => ({ ok: false, error: "failed" as const }));
     setBusy(false);
-    setCaptchaReset((n) => n + 1);
     if (!res.ok) return toast.error(res.error === "captcha" ? "Spam check failed. Please try again." : "Could not send. Please email us instead.");
     toast.success("Message sent. We'll reply soon!");
     setSent(true);
@@ -61,7 +56,6 @@ function Page() {
         </div>
         <div><label htmlFor="c-sub" className="text-sm font-medium">Subject</label><Input id="c-sub" className="mt-1" maxLength={200} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></div>
         <div><label htmlFor="c-msg" className="text-sm font-medium">Message</label><Textarea id="c-msg" rows={6} className="mt-1" maxLength={5000} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></div>
-        <RecaptchaCheckbox onToken={setCaptcha} resetKey={captchaReset} />
         <Button type="submit" variant="hero" size="lg" disabled={busy}>{busy ? "Sending…" : "Send message"}</Button>
       </form>
     </CmsPage>
