@@ -84,9 +84,9 @@ export const PAGE_META = {
     ogDescription: "Check SEO, accessibility and security issues with evidence and export reports. Free.",
   },
   "/tools/cms-detector": {
-    title: "What CMS Is This? CMS Checker & Detector | LogoColorStudio",
-    description: "Free CMS checker and CMS finder: detect if any site runs WordPress, Shopify, Wix or 30+ other platforms, with evidence for each match. Check a site now.",
-    ogTitle: "What CMS Is This? Free CMS Checker & Detector",
+    title: "CMS Detector: Check What CMS a Site Uses | LogoColorStudio",
+    description: "Free CMS Detector: find what CMS any website uses. Detect WordPress, Shopify, Wix, Webflow and 30+ platforms with evidence for each match. Try it now.",
+    ogTitle: "CMS Detector: What CMS Is That Website Using?",
     ogDescription: "See if a site runs WordPress, Shopify, Wix or 30+ other platforms. Free, no signup.",
   },
   "/tools/shopify-theme-detector": {
