@@ -7,6 +7,8 @@ export async function verifyRecaptcha(token: string, action: string): Promise<bo
     body: new URLSearchParams({ secret, response: token }),
   });
   if (!res.ok) return false;
-  const j = (await res.json()) as { success?: boolean; score?: number; action?: string };
-  return j.success === true && (j.score ?? 0) >= 0.5 && j.action === action;
+  // Visible v2 checkbox: Google returns success only after the visitor passes the challenge.
+  void action;
+  const j = (await res.json()) as { success?: boolean };
+  return j.success === true;
 }

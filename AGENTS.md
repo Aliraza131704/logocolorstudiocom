@@ -32,9 +32,9 @@
 - Extra admins are created and revoked only by the owner email through server functions in src/lib/team.functions.ts (admin client after owner check); the owner can never be removed.
 - Brand Colors section: brand data (slug, domain, official colors) lives in src/lib/brands.ts; the grid at /brand-colors opens a modal with pushState to /brand-colors/{slug}, which is also a real SSR page. Logos come from Logo.dev (VITE_LOVABLE_CONNECTOR_LOGO_DEV_API_KEY) with a monogram fallback; never hardcode logo files.
 - Tool page content is owner-editable: overrides live as validated JSON in site_settings key tool_content (src/lib/tool-overrides.ts), edited in Admin → Tool pages, merged in ToolLayout/PaletteGeneratorPage (client) and in each tool route head via a getPublicSetting loader. Defaults in route files and tool-guide-content.ts stay the fallback.
-- Header Tools mega menu (MegaMenu.tsx) reads columns only from src/lib/tool-groups.ts, the single source of tool entries and blurbs.
+- Mega menu reads only src/lib/tool-groups.ts (single tool list).
 - Referral links (/r/{code}) record clicks only via the record_referral_click security-definer function and admins read referral_stats, so visitors never touch the tables and redirects stay on-site.
 - Named colors live in src/lib/color-names.ts; all other /colors/{slug} values are computed from the HEX so codes cannot drift.
 - Site translation is opt-in, browser-side Google website translation driven by the googtrans cookie (src/components/site/SiteTranslate.tsx, rules in src/lib/languages.ts); English SSR pages remain the only indexed version, and tool workspaces/admin are marked notranslate because translated text nodes go stale under React updates.
 - Page titles/descriptions come from src/lib/page-meta.ts (limits tested); Admin overrides win via withMeta.
-- Public forms insert only via submitForm (src/lib/forms.functions.ts) after reCAPTCHA v3 checks; no anon insert policies, so spam checks can't be bypassed.
+- Public forms insert via submitForm (forms.functions.ts) after a visible reCAPTCHA v2 checkbox check; no anon insert policies, so spam checks can't be bypassed.

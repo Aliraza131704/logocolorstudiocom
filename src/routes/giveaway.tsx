@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Gift, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { submitForm } from "@/lib/forms.functions";
-import { recaptchaToken } from "@/lib/recaptcha";
+import { RecaptchaCheckbox } from "@/components/site/RecaptchaCheckbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { pageHead } from "@/lib/seo";
@@ -32,15 +32,19 @@ function Page() {
   const [f, setF] = useState({ name: "", email: "", wallet: "" });
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
   const [sent, setSent] = useState(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const r = schema.safeParse(f);
     if (!r.success) return toast.error(r.error.issues[0].message);
     if (!agree) return toast.error("Please accept the giveaway rules.");
+    if (!captcha) return toast.error("Please tick \"I'm not a robot\" first.");
     setBusy(true);
-    const res = await recaptchaToken("giveaway").then((token) => submitForm({ data: { kind: "giveaway", token, data: r.data } })).catch(() => ({ ok: false, error: "failed" as const }));
+    const res = await submitForm({ data: { kind: "giveaway", token: captcha, data: r.data } }).catch(() => ({ ok: false, error: "failed" as const }));
     setBusy(false);
+    setCaptchaReset((n) => n + 1);
     if (!res.ok) return toast.error(res.error === "duplicate" ? "This email is already entered for this month." : res.error === "captcha" ? "Spam check failed. Please try again." : "Could not submit. Please try again.");
     setSent(true);
     toast.success("You're entered! Good luck.");
@@ -60,6 +64,7 @@ function Page() {
           <div><label htmlFor="g-email" className="text-sm font-medium">Email</label><Input id="g-email" type="email" className="mt-1" maxLength={255} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
           <div><label htmlFor="g-wallet" className="text-sm font-medium">USDT wallet address (TRC20 or BEP20)</label><Input id="g-wallet" className="mt-1 font-mono" maxLength={64} value={f.wallet} onChange={(e) => setF({ ...f, wallet: e.target.value })} /></div>
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> I have read the rules below. One entry per email per month.</label>
+          <RecaptchaCheckbox onToken={setCaptcha} resetKey={captchaReset} />
           <Button type="submit" variant="hero" size="lg" disabled={busy}>{busy ? "Submitting…" : "Enter giveaway"}</Button>
         </form>
       )}
