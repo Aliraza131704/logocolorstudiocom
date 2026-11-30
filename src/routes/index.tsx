@@ -110,7 +110,13 @@ function Index() {
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
 
-        <SectionTitle eyebrow="Toolkit" title="All tools" sub="Everything you need to go from a logo to a production-ready color system." />
+        <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wider text-brand-blue">Toolkit</p>
+            <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">All tools</h2>
+          </div>
+          <p className="max-w-sm text-muted-foreground">Everything you need to go from a logo to a production-ready color system. Built one tool at a time, as real projects needed them.</p>
+        </div>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {TOOLS.map((t, i) => (
             <Reveal key={t.slug} delay={(i % 5) * 0.05}>
@@ -126,35 +132,36 @@ function Index() {
       </section>
 
       <section className="border-y bg-card/40 py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionTitle eyebrow="Workflow" title="How it works" />
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <p className="text-sm font-semibold uppercase tracking-wider text-brand-orange">Workflow</p>
+            <h2 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">How it works</h2>
+            <p className="mt-4 max-w-sm text-muted-foreground">Three steps. I use the same flow when I pull colors from a client&apos;s old logo before a redesign.</p>
+            <p className="mt-6 border-l-2 border-brand-green pl-4 text-sm italic text-muted-foreground">“Start with the logo, not the mood board.” — Ali Raza</p>
+          </div>
+          <ol className="relative space-y-10 border-l border-dashed pl-8">
             {[
               { icon: Upload, t: "Upload", d: "Drop a logo or paste a website URL. We read every pixel or stylesheet.", c: "text-brand-blue" },
               { icon: Wand2, t: "Analyze", d: "Get dominant colors, harmonies, contrast scores and a ready UI theme.", c: "text-brand-orange" },
               { icon: Download, t: "Export", d: "Copy CSS variables, Tailwind, SCSS or JSON and ship it to production.", c: "text-brand-green" },
             ].map((s, i) => (
-              <Reveal key={s.t} delay={i * 0.08}>
-                <div className="rounded-2xl border bg-card p-6">
-                  <div className="flex items-center gap-3">
-                    <span className="font-display text-sm text-muted-foreground">0{i + 1}</span>
-                    <s.icon className={`size-6 ${s.c}`} />
-                  </div>
-                  <h3 className="mt-4 text-xl font-semibold">{s.t}</h3>
-                  <p className="mt-2 text-muted-foreground">{s.d}</p>
-                </div>
-              </Reveal>
+              <li key={s.t} className={`relative ${i === 1 ? "lg:ml-10" : ""}`}>
+                <span className="absolute -left-[3.05rem] top-0 flex size-9 items-center justify-center rounded-full border bg-background"><s.icon className={`size-4 ${s.c}`} /></span>
+                <span className="font-display text-sm text-muted-foreground">Step {i + 1}</span>
+                <h3 className="mt-1 text-xl font-semibold">{s.t}</h3>
+                <p className="mt-2 max-w-md text-muted-foreground">{s.d}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
         <SectionTitle eyebrow="Inspiration" title="Featured palettes" sub="Curated color combinations you can copy in one click." />
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((p) => (
-            <Link key={p.slug} to="/palette/$slug" params={{ slug: p.slug }} className="card-hover overflow-hidden rounded-2xl border bg-card">
-              <div className="flex h-28">{p.colors.map((c) => <div key={c} className="flex-1" style={{ backgroundColor: c }} />)}</div>
+        <div className="mt-10 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((p, i) => (
+            <Link key={p.slug} to="/palette/$slug" params={{ slug: p.slug }} className={`card-hover overflow-hidden rounded-2xl border bg-card ${["lg:-rotate-1", "lg:mt-6", "lg:rotate-1", "lg:rotate-1", "lg:-mt-4", "lg:-rotate-1"][i]}`}>
+              <div className={`flex ${i % 3 === 1 ? "h-36" : "h-28"}`}>{p.colors.map((c) => <div key={c} className="flex-1" style={{ backgroundColor: c }} />)}</div>
               <div className="flex items-center justify-between p-4"><span className="font-medium">{p.name}</span><span className="text-xs text-muted-foreground">{p.tags[0]}</span></div>
             </Link>
           ))}
