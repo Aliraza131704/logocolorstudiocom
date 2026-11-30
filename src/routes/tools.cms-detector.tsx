@@ -11,6 +11,7 @@ import { TOOL_CONTENT_KEY, toolOverride, withMeta } from "@/lib/tool-overrides";
 import cmsDetectImg from "@/assets/guide-cms-detect.jpg";
 import cmsFrameworkImg from "@/assets/guide-cms-vs-framework.jpg";
 import { PAGE_META } from "@/lib/page-meta";
+import { RecaptchaCheckbox } from "@/components/site/RecaptchaCheckbox";
 
 const FAQS: Faq[] = [
   { q: "What CMS is this website using?", a: "Paste the address into the CMS checker above and press Detect. It reads the page's public HTML, scripts, asset paths and server headers, then shows the most likely platform with a confidence score and the evidence it matched." },
@@ -52,14 +53,19 @@ function Page() {
   const [res, setRes] = useState<Res | null>(null);
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
   const run = async (url: string) => {
+    if (!captcha) { setErr("Please tick \"I'm not a robot\" first."); return; }
     setLoading(true); setErr(""); setRes(null);
-    try { setRes(await fn({ data: { url } })); } catch (e) { setErr(e instanceof Error ? e.message : "Detection failed."); }
+    try { setRes(await fn({ data: { url, token: captcha } })); } catch (e) { setErr(e instanceof Error ? e.message : "Detection failed."); }
     setLoading(false);
+    setCaptchaReset((n) => n + 1);
   };
   return (
     <ToolLayout override={o} slug="cms-detector" title="CMS Detector: What CMS Is This Website Using?" intro="Use this free CMS Detector and CMS checker to detect the content management system or site builder behind any website in seconds. Our CMS Detector reads public headers, scripts and file paths, then shows a confidence score and the evidence for every match." faqs={FAQS} about={<About />}>
       <UrlForm onSubmit={run} loading={loading} cta="Detect" />
+      <div className="mt-4"><RecaptchaCheckbox onToken={setCaptcha} resetKey={captchaReset} /></div>
       {loading && <ResultSkeleton />}
       {err && <ErrorNote msg={err} />}
       {res && (

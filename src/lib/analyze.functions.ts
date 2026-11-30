@@ -87,9 +87,13 @@ export const auditWebsite = createServerFn({ method: "POST" })
   });
 
 /* ---------------- CMS / theme detectors (logic in detect.server.ts) ---------------- */
+const captchaInput = input.extend({ token: z.string().min(1).max(4000) });
 export const detectCms = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => input.parse(d))
+  .inputValidator((d: unknown) => captchaInput.parse(d))
   .handler(async ({ data }) => {
+    const { verifyRecaptcha } = await import("./forms.server");
+    // Visible "I'm not a robot" check blocks scripted floods of outbound site checks.
+    if (!(await verifyRecaptcha(data.token, "cms"))) throw new Error("Please tick \"I'm not a robot\" and try again.");
     const { m, page } = await load(data.url, { rootOnly: true });
     const d = await import("./detect.server");
     return d.runCms(m, page);
