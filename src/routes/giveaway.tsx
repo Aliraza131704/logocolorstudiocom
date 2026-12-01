@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Gift, Trophy } from "lucide-react";
+import { CalendarDays, Gift, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { submitForm } from "@/lib/forms.functions";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,10 @@ function Page() {
         <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{o?.title ?? <>Free monthly 50 USDT giveaway</>}</h1>
         <p className="mt-3 text-muted-foreground">{o?.intro ?? <>Enter for free. At the end of every month, one lucky winner receives <strong>50 USDT</strong>. No payment, deposit or purchase is ever required.</>}</p>
       </div>
+      <p className="mt-6 rounded-2xl border border-primary/30 bg-primary/5 px-4 py-3 text-center text-sm font-medium">
+        <CalendarDays className="mr-1 inline size-4 -translate-y-0.5 text-primary" aria-hidden="true" />
+        This month's winner will be announced on <strong>10 December 2026</strong>.
+      </p>
       {sent ? (
         <p role="status" className="mt-8 rounded-2xl border bg-card p-6 text-center font-medium">You're entered for this month. We'll email the winner after the draw.</p>
       ) : (
