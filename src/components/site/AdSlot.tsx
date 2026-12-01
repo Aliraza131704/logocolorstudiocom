@@ -76,7 +76,7 @@ export function GlobalScripts() {
     };
     if (consent.analytics) add("header", s.header_scripts ?? "", document.head);
     if (consent.analytics) add("footer", s.footer_scripts ?? "", document.body);
-    if (adsEnabled(s)) add("adsense", s.adsense_head ?? "", document.head);
+    if (adsEnabled(s) && !document.querySelector('script[src*="adsbygoogle.js"]')) add("adsense", s.adsense_head ?? "", document.head);
   }, [s, consent, isAdmin]);
   return null;
 }

@@ -116,6 +116,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: [
       { children: THEME_SCRIPT },
+      { async: true, src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1336254105344691", crossOrigin: "anonymous" },
       { type: "application/ld+json", children: JSON.stringify(ORG_LD) },
       { type: "application/ld+json", children: JSON.stringify(SITE_LD) },
     ],
