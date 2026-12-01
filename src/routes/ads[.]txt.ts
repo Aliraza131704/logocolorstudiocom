@@ -6,7 +6,7 @@ export const Route = createFileRoute("/ads.txt")({
     handlers: {
       GET: async () => {
         const v = await getPublicSetting({ data: { key: "ads_txt" } });
-        const fallback = "google.com, pub-6808242478186603, DIRECT, f08c47fec0942fa0\n";
+        const fallback = "google.com, pub-1336254105344691, DIRECT, f08c47fec0942fa0\n";
         return new Response(v?.trim() ? v : fallback, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=600" } });
       },
     },
