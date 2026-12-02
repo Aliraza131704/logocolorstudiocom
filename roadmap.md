@@ -1,4 +1,8 @@
 # Asset downloads
+## Selected security fixes (December 2)
+- [x] Neutralize spreadsheet formulas in monthly report exports; ten regression tests pass and owner dashboard CSV download verified.
+- [ ] Restrict anonymous Website Auditor and Shopify Detector requests — waiting for owner approval because sign-in changes public tool access; reCAPTCHA was explicitly removed.
+
 ## SEO and answer-search readiness
 - [x] Align canonical, sharing, sitemap and crawler URLs with the primary domain; retain all 1,000 palettes.
 - [x] Improve page/entity context and blog heading hierarchy without changing tools or design.

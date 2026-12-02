@@ -25,6 +25,7 @@ import { EDITORIAL_AUTHOR } from "@/lib/editorial-config";
 import { useServerFn } from "@tanstack/react-start";
 import { listAdmins, addAdmin, removeAdmin } from "@/lib/team.functions";
 import { isOwnerEmail } from "@/lib/team";
+import { csvCell } from "@/lib/csv";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -182,7 +183,7 @@ function MonthlyReport() {
   const exportCsv = () => {
     if (!data) return;
     const rows: (string | number)[][] = [["Report", label], [], ["Metric", "Count"], ["Page views", data.visits], ["Tool uses", data.toolUses], ["Blog posts published", data.posts], ["New subscribers", data.subs], ["Messages", data.msgs], ["Palette likes", data.likes], ["Giveaway entries", data.entries], [], ["Tool", "Uses"], ...Object.entries(data.usage).sort((a, b) => b[1] - a[1])];
-    download(`logocolorstudio-report-${month}.csv`, rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n"), "text/csv");
+    download(`logocolorstudio-report-${month}.csv`, rows.map((r) => r.map(csvCell).join(",")).join("\n"), "text/csv");
   };
   return (
     <div className="rounded-2xl border bg-card p-6">
@@ -422,13 +423,6 @@ function PageManager() {
       ) : <p className="text-muted-foreground">Choose a page to edit.</p>}
     </div>
   );
-}
-
-/** Quote a CSV cell and neutralize spreadsheet formulas (=, +, -, @). */
-function csvCell(value: unknown) {
-  let text = String(value ?? "");
-  if (/^\s*[=+@\-\t\r]/.test(text)) text = `'${text}`;
-  return `"${text.replace(/"/g, '""')}"`;
 }
 
 function Subscribers() {
