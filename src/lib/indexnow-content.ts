@@ -29,14 +29,14 @@ export function blogUrls(before: BlogContent | null, after: BlogContent | null, 
   const projection = (p: BlogContent | null) => p ? Object.fromEntries([
     "slug", "status", "published_at", "title", "content", "excerpt", "cover_image", "cover_alt",
     "category", "tags", "author", "seo_title", "meta_description", "og_image",
-  ].map(k => [k, p[k as keyof BlogContent]])) : null;
+  ].map(k => [k, k === "published_at" ? Date.parse(p.published_at) : p[k as keyof BlogContent]])) : null;
   if (materiallyEqual(projection(before), projection(after))) return [];
   const paths: string[] = [];
   if (visible(before) && before) paths.push(`/blog/${before.slug}`);
   if (visible(after) && after) paths.push(`/blog/${after.slug}`);
   const listing = (p: BlogContent | null) => visible(p) && p ? {
     slug: p.slug, title: p.title, excerpt: p.excerpt, cover: p.cover_image, alt: p.cover_alt,
-    category: p.category, tags: p.tags, author: p.author, date: p.published_at,
+    category: p.category, tags: p.tags, author: p.author, date: Date.parse(p.published_at),
     words: p.content.replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean).length,
   } : null;
   if (!materiallyEqual(listing(before), listing(after))) paths.push("/blog");

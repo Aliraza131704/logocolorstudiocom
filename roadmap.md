@@ -1,8 +1,8 @@
 # Asset downloads
 ## IndexNow
 - [x] Serve the uploaded verification file verbatim and notify changed canonical blog/page/tool URLs from authenticated saves only.
-- [x] Test create/update/remove/rename, unchanged/draft/preview exclusion, permissions and outage handling with mocks and the preview (65 tests; signed-in acceptance control skips live calls, raw file matches exactly).
-- [ ] Publish (owner approved), verify the deployed public key and submit only /brand-colors once from the protected production admin action; record the real HTTP status.
+- [x] Test create/update/remove/rename, unchanged/draft/preview exclusion, permissions and outage handling with mocks and the preview (67 tests; signed-in acceptance control skips live calls, raw file matches exactly).
+- [x] Publish (owner approved), verify the deployed public key and submit only /brand-colors once from the protected production admin action; actual IndexNow HTTP 429 (rate limited), no retry sent and no acceptance claimed.
 ## Selected security fixes (December 2)
 - [x] Neutralize spreadsheet formulas in monthly report exports; ten regression tests pass and owner dashboard CSV download verified.
 - [ ] Restrict anonymous Website Auditor and Shopify Detector requests — waiting for owner approval because sign-in changes public tool access; reCAPTCHA was explicitly removed.

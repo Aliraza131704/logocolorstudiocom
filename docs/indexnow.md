@@ -31,9 +31,9 @@ Command:
 bunx vitest run src/test/indexnow.test.ts src/test/publication.test.ts src/test/site-quality.test.ts --maxWorkers=2
 ```
 
-Result: **65 passing tests** (29 IndexNow, 17 publication, 19 existing site-quality regressions).
+Result: **67 passing tests** (30 IndexNow, 18 publication, 19 existing site-quality regressions).
 
-Covered with a mocked backend and mocked HTTP transport: create/update/remove/unpublish/rename; draft and future-post exclusions; unchanged saves; exact host/key/keyLocation/payload; affected listing URLs only; page/tool override mapping and reset; retaining other tool overrides; anonymous/non-admin rejection; fixed `/brand-colors` action; missing or byte-mismatched production key; HTTP 200/202/503; network failures; bounded requests; preview exclusion; successful content writes surviving outages.
+Covered with a mocked backend and mocked HTTP transport: create/update/remove/unpublish/rename; draft and future-post exclusions; unchanged saves (including equivalent stored date offsets); exact host/key/keyLocation/payload; affected listing URLs only; page/tool override mapping and reset; retaining other tool overrides; anonymous/non-admin rejection; fixed `/brand-colors` action; missing or byte-mismatched production key; HTTP 200/202/503; network failures; bounded requests; preview exclusion; successful content writes surviving outages.
 
 Preview checks:
 
@@ -50,4 +50,12 @@ Preview checks:
 4. Click **Submit /brand-colors to IndexNow** once. This protected action first verifies the deployed key, then sends only `https://logocolorstudio.com/brand-colors`.
 5. Read the displayed **HTTP status**. `accepted · HTTP 200` or `accepted · HTTP 202` confirms receipt, not guaranteed indexing. A `failed` result preserves all content and reports the status when available.
 
-**Real production acceptance status: pending publication approval. No live submission has been sent.**
+## Recorded production result
+
+Published with owner approval on 5 December 2026. Verified `https://logocolorstudio.com/indexnow.txt`: **HTTP 200**, `text/plain; charset=utf-8`, exactly the uploaded 32 bytes.
+
+Signed in as the owner on the actual production admin page, then clicked the protected action exactly once. The server verified the deployed key before sending a single URL, `https://logocolorstudio.com/brand-colors`.
+
+**Actual IndexNow HTTP status: 429 (Too Many Requests).** The production control displayed `failed · HTTP 429 · IndexNow did not accept the URLs; content remains saved`. No acceptance is claimed, no retry was sent, no public content changed, and the browser recorded no page errors. HTTP 429 indicates rate limiting; the provider did not disclose its specific cause in this result.
+
+After waiting for the provider's rate limit to clear, the owner may use the same production button to try again and read the actual response. This is a manual verification option, not an automatic retry.

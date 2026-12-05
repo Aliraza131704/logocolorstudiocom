@@ -76,6 +76,12 @@ describe("authenticated publication pipeline with mocked backend and IndexNow", 
     await savePublicPost({ data: { ...post, id, slug: "new-name" } as any });
     expect(submitted()).toEqual([["https://logocolorstudio.com/blog/indexnow-test", "https://logocolorstudio.com/blog/new-name", "https://logocolorstudio.com/blog"]]);
   });
+  it("accepts existing database timestamp offsets without treating equivalent dates as edits", async () => {
+    store['blog_posts'] = { ...post, id, published_at: "2026-01-01T00:00:00+00:00" };
+    await savePublicPost({ data: { ...post, id, published_at: "2026-01-01T00:00:00+00:00" } as any });
+    await savePublicPost({ data: { ...post, id } as any });
+    expect(writes).toBe(0); expect(send).not.toHaveBeenCalled();
+  });
   it("sends removal when a published post becomes a draft", async () => {
     store['blog_posts'] = { ...post, id };
     await savePublicPost({ data: { ...post, id, status: "draft" } as any });

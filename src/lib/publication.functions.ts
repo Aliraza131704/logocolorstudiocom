@@ -21,7 +21,7 @@ const postSchema = z.object({
   title: z.string().min(1).max(200), excerpt: z.string().max(400), content: z.string().max(500000),
   cover_image: z.string().max(2048), cover_alt: z.string().max(200), category: z.string().max(100),
   tags: z.array(z.string().max(100)).max(100), author: z.string().max(200),
-  status: z.enum(["draft", "published"]), published_at: z.string().datetime(),
+  status: z.enum(["draft", "published"]), published_at: z.string().datetime({ offset: true }),
   seo_title: z.string().max(60), meta_description: z.string().max(160), canonical: z.string().max(2048), og_image: z.string().max(2048),
 });
 
@@ -36,7 +36,8 @@ export const savePublicPost = createServerFn({ method: "POST" }).middleware([req
       if (read.error) throw new Error(read.error.message);
       before = read.data;
     }
-    if (before && materiallyEqual(Object.fromEntries(Object.keys(row).map(k => [k, before?.[k as keyof typeof before]])), row)) return { saved: true, indexnow: await notify([]) };
+    const comparable = (record: typeof row) => ({ ...record, published_at: Date.parse(record.published_at) });
+    if (before && materiallyEqual(comparable(Object.fromEntries(Object.keys(row).map(k => [k, before?.[k as keyof typeof before]])) as typeof row), comparable(row))) return { saved: true, indexnow: await notify([]) };
     const next = { ...row, updated_at: new Date().toISOString() };
     const write = id ? await sb.from("blog_posts").update(next).eq("id", id).select("*").single() : await sb.from("blog_posts").insert(next).select("*").single();
     if (write.error) throw new Error(write.error.message);

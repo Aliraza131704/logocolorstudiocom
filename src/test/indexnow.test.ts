@@ -13,6 +13,7 @@ describe("changed canonical content", () => {
   it("ignores a new draft", () => expect(blogUrls(null, { ...post, status: "draft" }, now)).toEqual([]));
   it("ignores future scheduled posts", () => expect(blogUrls(null, { ...post, published_at: "2030-01-01T00:00:00Z" }, now)).toEqual([]));
   it("ignores unchanged saves", () => expect(blogUrls(post, { ...post }, now)).toEqual([]));
+  it("ignores equivalent publication timestamps with different UTC notation", () => expect(blogUrls(post, { ...post, published_at: "2026-01-01T00:00:00+00:00" }, now)).toEqual([]));
   it("submits material article changes without an unchanged listing", () => expect(blogUrls(post, { ...post, content: "<p>Three four</p>" }, now)).toEqual(["https://logocolorstudio.com/blog/guide"]));
   it("submits old and new paths for a rename", () => expect(blogUrls(post, { ...post, slug: "renamed" }, now)).toEqual(["https://logocolorstudio.com/blog/guide", "https://logocolorstudio.com/blog/renamed", "https://logocolorstudio.com/blog"]));
   it("submits the removed path on unpublish", () => expect(blogUrls(post, { ...post, status: "draft" }, now)).toEqual(["https://logocolorstudio.com/blog/guide", "https://logocolorstudio.com/blog"]));
