@@ -26,6 +26,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { listAdmins, addAdmin, removeAdmin } from "@/lib/team.functions";
 import { isOwnerEmail } from "@/lib/team";
 import { csvCell } from "@/lib/csv";
+import { savePublicPost, deletePublicPost, savePublicPage, testIndexNowBrandColors } from "@/lib/publication.functions";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -297,11 +298,30 @@ function SettingsPanel() {
       <h3 className="pt-2 font-semibold">Promotion popup</h3>
       <SettingsFields keys={[["promo_enabled", "Show popup? (type: on / off)"], ["promo_title", "Popup title"], ["promo_text", "Popup text", true], ["promo_button", "Button text"], ["promo_link", "Button link (e.g. /contact or https://...)"], ["promo_delay", "Delay before showing (seconds)"]]} />
       <p className="text-sm text-muted-foreground">Logos: the light and dark logos are built into the site. Sitemap is generated automatically at /sitemap.xml.</p>
+      <IndexNowAcceptance />
     </div>
   );
 }
 
-type Post = { id?: string; slug: string; title: string; excerpt: string; content: string; cover_image: string; cover_alt: string; category: string; tags: string[]; author: string; status: string; published_at: string; seo_title: string; meta_description: string; canonical: string; og_image: string };
+function IndexNowAcceptance() {
+  const submit = useServerFn(testIndexNowBrandColors);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState("");
+  return <div className="space-y-3 border-t pt-5">
+    <h3 className="font-semibold">IndexNow</h3>
+    <Button variant="outline" disabled={busy} onClick={async () => {
+      setBusy(true);
+      try {
+        const response = await submit();
+        setResult(`${response.outcome}${response.status === null ? "" : ` · HTTP ${response.status}`} · ${response.reason}`);
+      } catch { setResult("Could not verify admin access. Please sign in again."); }
+      finally { setBusy(false); }
+    }}>{busy ? "Submitting…" : "Submit /brand-colors to IndexNow"}</Button>
+    {result && <p role="status" className="text-sm text-muted-foreground">{result}</p>}
+  </div>;
+}
+
+type Post = { id?: string; slug: string; title: string; excerpt: string; content: string; cover_image: string; cover_alt: string; category: string; tags: string[]; author: string; status: "draft" | "published"; published_at: string; seo_title: string; meta_description: string; canonical: string; og_image: string };
 const EMPTY: Post = { slug: "", title: "", excerpt: "", content: "<p></p>", cover_image: "", cover_alt: "", category: "Guides", tags: [], author: EDITORIAL_AUTHOR.name, status: "draft", published_at: new Date().toISOString(), seo_title: "", meta_description: "", canonical: "", og_image: "" };
 
 function ImageUpload({ label, folder, onUploaded }: { label: string; folder: string; onUploaded: (url: string) => void }) {
@@ -328,6 +348,8 @@ function ImageUpload({ label, folder, onUploaded }: { label: string; folder: str
 
 function BlogManager() {
   const qc = useQueryClient();
+  const savePost = useServerFn(savePublicPost);
+  const deletePost = useServerFn(deletePublicPost);
   const { data: posts } = useQuery({ queryKey: ["admin-posts"], queryFn: async () => ((await supabase.from("blog_posts").select("*").order("published_at", { ascending: false })).data ?? []) as Post[] });
   const [p, setP] = useState<Post | null>(null);
 
@@ -336,7 +358,7 @@ function BlogManager() {
     const slug = (p.slug || p.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120);
     if (!p.title.trim() || !slug) return toast.error("Title is required");
     const row = { ...p, slug, content: clean(p.content), title: p.title.slice(0, 200), excerpt: p.excerpt.slice(0, 400) };
-    const { error } = p.id ? await supabase.from("blog_posts").update(row).eq("id", p.id) : await supabase.from("blog_posts").insert(row);
+    const { error } = await savePost({ data: row }).then(() => ({ error: null }), (error: Error) => ({ error }));
     if (error) return toast.error(error.message);
     toast.success("Post saved");
     setP(null);
@@ -344,7 +366,8 @@ function BlogManager() {
   };
   const del = async (id: string) => {
     if (!confirm("Delete this post?")) return;
-    await supabase.from("blog_posts").delete().eq("id", id);
+    const { error } = await deletePost({ data: { id } }).then(() => ({ error: null }), (error: Error) => ({ error }));
+    if (error) return toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["admin-posts"] });
   };
   if (p) {
@@ -394,7 +417,7 @@ function BlogManager() {
             <div className="min-w-0 flex-1"><p className="font-medium">{x.title}</p><p className="text-xs text-muted-foreground">/{x.slug} · {new Date(x.published_at).toLocaleDateString()} · {x.category}</p></div>
             <span className={cn("rounded-full px-2.5 py-0.5 text-xs", x.status === "published" ? "bg-brand-green/15 text-brand-green" : "bg-muted")}>{x.status === "published" && new Date(x.published_at) > new Date() ? "scheduled" : x.status}</span>
             <Button size="sm" variant="outline" onClick={() => setP(x)}>Edit</Button>
-            <Button size="icon" variant="ghost" aria-label="Delete" onClick={() => del(x.id!)}><Trash2 /></Button>
+            <Button size="icon" variant="ghost" aria-label="Delete" onClick={() => { if (x.id) del(x.id); }}><Trash2 /></Button>
           </div>
         ))}
       </div>
@@ -403,11 +426,12 @@ function BlogManager() {
 }
 
 function PageManager() {
+  const savePage = useServerFn(savePublicPage);
   const { data: pages, refetch } = useQuery({ queryKey: ["admin-pages"], queryFn: async () => (await supabase.from("pages").select("*").order("slug")).data ?? [] });
   const [sel, setSel] = useState<{ slug: string; title: string; content: string } | null>(null);
   const save = async () => {
     if (!sel) return;
-    const { error } = await supabase.from("pages").update({ title: sel.title, content: clean(sel.content), updated_at: new Date().toISOString() }).eq("slug", sel.slug);
+    const { error } = await savePage({ data: { slug: sel.slug, title: sel.title, content: clean(sel.content) } }).then(() => ({ error: null }), (error: Error) => ({ error }));
     if (error) return toast.error(error.message);
     toast.success("Page saved"); refetch();
   };

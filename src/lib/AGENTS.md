@@ -1,0 +1,4 @@
+# Publication notifications
+- Admin blog/page/tool-content writes use authenticated publication.functions.ts with the existing user's RLS client and has_role check; this preserves account/MFA permissions while giving IndexNow trusted before/after records.
+- IndexNow transport stays in indexnow.server.ts, uses the verbatim public/indexnow.txt file and SITE_URL, and sends only from the canonical production request origin after exact-file verification; this excludes preview traffic and prevents premature submissions.
+- Keep IndexNow failures non-throwing after successful writes and compare public projections before sending; this prevents unchanged/draft saves and outages from affecting publishing.

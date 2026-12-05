@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useServerFn } from "@tanstack/react-start";
+import { savePublicOverride } from "@/lib/publication.functions";
 
 const clean = (html: string) => DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
 
@@ -30,6 +32,7 @@ const toDraft = (o: ToolOverride | null): Draft =>
 
 export function ToolContentManager() {
   const qc = useQueryClient();
+  const saveOverride = useServerFn(savePublicOverride);
   const [slug, setSlug] = useState(TOOLS[0].slug);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
@@ -56,10 +59,7 @@ export function ToolContentManager() {
       bodyHtml: current.bodyHtml.trim() && current.bodyHtml !== "<p></p>" ? clean(current.bodyHtml) : undefined,
       faqs: textToFaqs(current.faqsText).length ? textToFaqs(current.faqsText) : undefined,
     };
-    const next = { ...all };
-    if (Object.values(entry).some(Boolean)) next[slug] = entry;
-    else delete next[slug];
-    const { error } = await supabase.from("site_settings").upsert({ key: TOOL_CONTENT_KEY, value: JSON.stringify(next) });
+    const { error } = await saveOverride({ data: { slug, entry: JSON.stringify(entry) } }).then(() => ({ error: null }), (error: Error) => ({ error }));
     setSaving(false);
     if (error) toast.error(error.message);
     else {
@@ -72,9 +72,7 @@ export function ToolContentManager() {
 
   const reset = async () => {
     setSaving(true);
-    const next = { ...all };
-    delete next[slug];
-    const { error } = await supabase.from("site_settings").upsert({ key: TOOL_CONTENT_KEY, value: JSON.stringify(next) });
+    const { error } = await saveOverride({ data: { slug, entry: "{}" } }).then(() => ({ error: null }), (error: Error) => ({ error }));
     setSaving(false);
     if (error) toast.error(error.message);
     else {
