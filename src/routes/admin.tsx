@@ -537,6 +537,8 @@ function Giveaway() {
   const [month, setMonth] = useState("");
   const m = month || months[0] || "";
   const list = (data ?? []).filter((e) => e.month === m);
+  // The draw counts each wallet and each email once, so repeat entries never raise anyone's odds.
+  const eligible = (() => { const w = new Set<string>(), em = new Set<string>(); return [...list].reverse().filter((e) => { const a = e.wallet.toLowerCase(), b = e.email.toLowerCase(); if (w.has(a) || em.has(b)) return false; w.add(a); em.add(b); return true; }); })();
   const [winner, setWinner] = useState<(typeof list)[number] | null>(null);
   const [saving, setSaving] = useState(false);
   const saved = (winners ?? []).find((w) => w.month === m);
@@ -556,8 +558,8 @@ function Giveaway() {
         <select aria-label="Month" className="rounded-lg border bg-background px-3 py-2 text-sm" value={m} onChange={(e) => { setMonth(e.target.value); setWinner(null); }}>
           {months.map((x) => <option key={x}>{x}</option>)}
         </select>
-        <span className="text-sm text-muted-foreground">{list.length} entries</span>
-        <Button disabled={!list.length || !!saved} onClick={() => { const a = new Uint32Array(1); crypto.getRandomValues(a); setWinner(list[a[0] % list.length]); }}>Pick random winner</Button>
+        <span className="text-sm text-muted-foreground">{list.length} entries · {eligible.length} unique wallets in draw</span>
+        <Button disabled={!eligible.length || !!saved} onClick={() => { const a = new Uint32Array(1); crypto.getRandomValues(a); setWinner(eligible[a[0] % eligible.length]); }}>Pick random winner</Button>
       </div>
       {saved && <div className="rounded-2xl border bg-card p-5"><p className="text-sm font-semibold">Published winner for {saved.month}: {saved.name}</p><p className="text-sm text-muted-foreground">{saved.email} · <span className="font-mono">{saved.wallet}</span></p></div>}
       {winner && <div className="rounded-2xl border-2 border-primary bg-card p-5"><p className="font-semibold">Winner: {winner.name}</p><a href={`mailto:${winner.email}`} className="text-sm text-primary">{winner.email}</a><p className="mt-1 break-all font-mono text-sm">{winner.wallet}</p><Button className="mt-3" disabled={saving} onClick={saveWinner}>{saving ? "Publishing…" : "Publish winner on giveaway page"}</Button></div>}
