@@ -26,6 +26,7 @@ export type Database = {
           show_mobile: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code?: string
           enabled?: boolean
@@ -71,6 +72,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author?: string
           canonical?: string
@@ -122,6 +124,7 @@ export type Database = {
           name: string
           subject: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -147,6 +150,7 @@ export type Database = {
           kind: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -170,6 +174,7 @@ export type Database = {
           name: string
           wallet: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -197,6 +202,7 @@ export type Database = {
           name: string
           wallet: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -222,6 +228,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           slug: string
@@ -243,6 +250,7 @@ export type Database = {
           palette_slug: string
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -263,6 +271,7 @@ export type Database = {
           id: number
           ip: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -283,6 +292,7 @@ export type Database = {
           referrer_host: string
           visitor_hash: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
@@ -316,6 +326,7 @@ export type Database = {
           label: string
           target_path: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           code: string
@@ -340,6 +351,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -358,6 +370,7 @@ export type Database = {
           email: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -376,6 +389,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -395,6 +409,7 @@ export type Database = {
           likes: number | null
           palette_slug: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -405,6 +420,14 @@ export type Database = {
         Args: { _host: string; _ip: string }
         Returns: boolean
       }
+      draw_giveaway_winner: {
+        Args: { _month: string }
+        Returns: {
+          email: string
+          name: string
+          wallet: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -413,14 +436,14 @@ export type Database = {
         Returns: boolean
       }
       palette_like_totals: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           likes: number
           palette_slug: string
         }[]
       }
       public_giveaway_winners: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           month: string
@@ -438,7 +461,7 @@ export type Database = {
         Returns: string
       }
       referral_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           last_30d: number
           last_7d: number

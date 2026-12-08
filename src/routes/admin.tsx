@@ -483,8 +483,6 @@ function Messages() {
   );
 }
 
-const maskEmail = (e: string) => { const [u, d] = e.split("@"); return `${u.slice(0, 2)}***@${d}`; };
-const maskWallet = (w: string) => `${w.slice(0, 6)}…${w.slice(-4)}`;
 
 function TeamPanel() {
   const qc = useQueryClient();
@@ -543,13 +541,14 @@ function Giveaway() {
   const [saving, setSaving] = useState(false);
   const saved = (winners ?? []).find((w) => w.month === m);
   const saveWinner = async () => {
-    if (!winner) return;
     setSaving(true);
-    const { error } = await supabase.from("giveaway_winners").insert({ month: winner.month, name: winner.name, email: maskEmail(winner.email), wallet: maskWallet(winner.wallet) });
+    // The draw runs in the database so nobody can choose or edit the winner.
+    const { data: drawn, error } = await supabase.rpc("draw_giveaway_winner", { _month: m });
     setSaving(false);
-    if (error) return toast.error(error.code === "23505" ? "A winner is already saved for this month." : "Could not save winner.");
-    toast.success("Winner published on the giveaway page.");
-    setWinner(null);
+    if (error) return toast.error(error.code === "23505" ? "A winner is already saved for this month." : "Could not draw winner.");
+    const w = drawn?.[0];
+    if (w) setWinner({ ...list[0], name: w.name, email: w.email, wallet: w.wallet });
+    toast.success("Winner drawn and published on the giveaway page.");
     refetchWinners();
   };
   return (
@@ -559,10 +558,10 @@ function Giveaway() {
           {months.map((x) => <option key={x}>{x}</option>)}
         </select>
         <span className="text-sm text-muted-foreground">{list.length} entries · {eligible.length} unique wallets in draw</span>
-        <Button disabled={!eligible.length || !!saved} onClick={() => { const a = new Uint32Array(1); crypto.getRandomValues(a); setWinner(eligible[a[0] % eligible.length]); }}>Pick random winner</Button>
+        <Button disabled={!eligible.length || !!saved || saving} onClick={saveWinner}>{saving ? "Drawing…" : "Draw & publish random winner"}</Button>
       </div>
       {saved && <div className="rounded-2xl border bg-card p-5"><p className="text-sm font-semibold">Published winner for {saved.month}: {saved.name}</p><p className="text-sm text-muted-foreground">{saved.email} · <span className="font-mono">{saved.wallet}</span></p></div>}
-      {winner && <div className="rounded-2xl border-2 border-primary bg-card p-5"><p className="font-semibold">Winner: {winner.name}</p><a href={`mailto:${winner.email}`} className="text-sm text-primary">{winner.email}</a><p className="mt-1 break-all font-mono text-sm">{winner.wallet}</p><Button className="mt-3" disabled={saving} onClick={saveWinner}>{saving ? "Publishing…" : "Publish winner on giveaway page"}</Button></div>}
+      {winner && <div className="rounded-2xl border-2 border-primary bg-card p-5"><p className="font-semibold">Winner: {winner.name}</p><a href={`mailto:${winner.email}`} className="text-sm text-primary">{winner.email}</a><p className="mt-1 break-all font-mono text-sm">{winner.wallet}</p><p className="mt-2 text-sm text-muted-foreground">Published on the giveaway page.</p></div>}
       {list.map((e) => (
         <div key={e.id} className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-4 text-sm">
           <span className="font-medium">{e.name}</span><span className="text-muted-foreground">{e.email}</span><span className="break-all font-mono text-xs">{e.wallet}</span>
