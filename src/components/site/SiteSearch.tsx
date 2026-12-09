@@ -4,13 +4,12 @@ import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { listDownloadAssets, listPosts } from "@/lib/content.functions";
+import { listPosts } from "@/lib/content.functions";
 import { normalizeHex, searchItems, SEARCH_KINDS, staticIndex, type SearchItem } from "@/lib/site-search";
 
 let remote: Promise<SearchItem[]> | null = null;
 export function loadRemoteItems(): Promise<SearchItem[]> {
-  remote ??= Promise.all([listDownloadAssets().catch(() => []), listPosts().catch(() => [])]).then(([d, p]) => [
-    ...d.map((a) => ({ kind: "Free resources" as const, title: a.title, path: "/downloads", text: `${a.category} ${a.author} ${a.description}` })),
+  remote ??= listPosts().catch(() => []).then((p) => [
     ...p.map((b) => ({ kind: "Blog" as const, title: b.title, path: `/blog/${b.slug}`, text: `${b.category} ${(b.tags ?? []).join(" ")} ${b.excerpt}` })),
   ]);
   return remote;
@@ -37,7 +36,7 @@ function SearchDialogBody({ onClose }: { onClose: () => void }) {
   const go = (path: string) => { onClose(); navigate({ to: path }); };
   return (
     <>
-      <CommandInput value={q} onValueChange={setQ} placeholder="Search colors, tools, palettes, free resources..." />
+      <CommandInput value={q} onValueChange={setQ} placeholder="Search colors, tools, palettes..." />
       <CommandList className="notranslate">
         {q && <CommandEmpty>No results for “{q}”.</CommandEmpty>}
         {hex && (

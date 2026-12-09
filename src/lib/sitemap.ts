@@ -23,7 +23,7 @@ const PAGE_PATHS: Record<string, string> = { about: "/about", contact: "/contact
 type Dated = { updated_at?: string | null; published_at?: string | null };
 export function sitemapEntries(posts: ({ slug: string } & Dated)[], pages: ({ slug: string } & Dated)[], downloadUpdated?: string) {
   const entries = new Map<string, string | undefined>();
-  for (const path of ["/", "/tools", "/palettes", "/blog", "/downloads", "/giveaway", "/sitemap", "/brand-colors", ...Object.values(PAGE_PATHS), ...TOOLS.map(t => t.path)]) entries.set(path, CONTENT_REVISIONS[path]);
+  for (const path of ["/", "/tools", "/palettes", "/blog", "/sitemap", "/brand-colors", ...Object.values(PAGE_PATHS), ...TOOLS.map(t => t.path)]) entries.set(path, CONTENT_REVISIONS[path]);
   for (const b of BRANDS) entries.set(`/brand-colors/${b.slug}`, BRAND_CONTENT_REVISION);
   entries.set("/colors", COLOR_CONTENT_REVISION);
   for (const c of NAMED_COLORS) entries.set(`/colors/${c.slug}`, COLOR_CONTENT_REVISION);
@@ -31,7 +31,6 @@ export function sitemapEntries(posts: ({ slug: string } & Dated)[], pages: ({ sl
     const path = PAGE_PATHS[page.slug];
     if (path) entries.set(path, [CONTENT_REVISIONS[path], page.updated_at].filter((d): d is string => Boolean(d)).sort().at(-1));
   }
-  if (downloadUpdated) entries.set("/downloads", downloadUpdated);
   for (const post of posts) entries.set(`/blog/${post.slug}`, post.updated_at || post.published_at || undefined);
   const blogDate = posts.map(p => p.updated_at || p.published_at).filter((d): d is string => Boolean(d)).sort().at(-1);
   entries.set("/blog", blogDate);

@@ -7,6 +7,7 @@ import { brandStory } from "@/lib/brand-text";
 import { toCmyk } from "@/lib/color-names";
 import { exportPalette, fmtHsl, fmtRgb, hexToRgb, readableOn, rgbToHex } from "@/lib/color";
 import { BrandLogo } from "./BrandLogo";
+import { ColorPairings } from "./ColorPairings";
 import { Button } from "@/components/ui/button";
 
 function CopyValue({ label, value }: { label: string; value: string }) {
@@ -200,6 +201,8 @@ export function BrandDetail({ brand, headingLevel = 1 }: { brand: Brand; heading
         <h2>About the {brand.name} color palette</h2>
         {story.map((p, i) => <p key={i}>{p}</p>)}
       </article>
+
+      <ColorPairings colors={hexes} name={`the ${brand.name} colors`} />
 
       <section className="mt-10" aria-labelledby="codes-heading">
         <h2 id="codes-heading" className="text-xl font-bold">{brand.name} color codes: quick answers</h2>

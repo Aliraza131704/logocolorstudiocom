@@ -86,7 +86,7 @@ export function ToolContentManager() {
   return (
     <div className="max-w-3xl space-y-5">
       <p className="text-sm text-muted-foreground">
-        Edit the text of any tool page or main page (homepage, gallery, giveaway and more). Empty fields keep the built-in default content. The body replaces the whole
+        Edit the text of any tool page or main page (homepage, gallery and more). Empty fields keep the built-in default content. The body replaces the whole
         long guide under a tool; on main pages, body and FAQs are added at the bottom.
       </p>
       <label className="block text-sm font-medium">

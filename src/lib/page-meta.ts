@@ -125,18 +125,6 @@ export const PAGE_META = {
     ogTitle: "Color, Branding & Web Design Blog",
     ogDescription: "Practical guides on brand colors, palettes, accessibility and website themes.",
   },
-  "/downloads": {
-    title: "Free WordPress Themes & Template Kits | LogoColorStudio",
-    description: "Download free WordPress themes and template kits for WooCommerce, magazine, food and portfolio sites, including WoodMart and Newspaper. Get yours now.",
-    ogTitle: "Free WordPress Themes & Template Kits",
-    ogDescription: "WooCommerce, magazine, food and portfolio themes like WoodMart and Newspaper.",
-  },
-  "/giveaway": {
-    title: "Free Monthly 50 USDT Giveaway | LogoColorStudio",
-    description: "Enter the free LogoColorStudio monthly giveaway with just your name and email. No payment or purchase needed, and one winner gets 50 USDT. Enter now.",
-    ogTitle: "Free Monthly 50 USDT Giveaway",
-    ogDescription: "Free to enter, no purchase needed. One winner gets 50 USDT every month.",
-  },
   "/changelog": {
     title: "What's New: Changelog & Release Notes | LogoColorStudio",
     description: "See every new tool, feature and fix added to LogoColorStudio, from color extractors to theme detectors, in clear release notes. Free. See what's new.",
@@ -145,7 +133,7 @@ export const PAGE_META = {
   },
   "/sitemap": {
     title: "Sitemap: All Pages, Tools & Guides | LogoColorStudio",
-    description: "Find every page on LogoColorStudio in one list: free color tools, 1,000 palettes, brand colors, color names, guides, downloads and legal pages. Browse now.",
+    description: "Find every page on LogoColorStudio in one list: free color tools, 1,000 palettes, brand colors, color names, guides and legal pages. Browse now.",
     ogTitle: "Sitemap: Every Page on LogoColorStudio",
     ogDescription: "All tools, palettes, brand colors, guides and legal pages in one list.",
   },

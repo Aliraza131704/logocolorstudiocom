@@ -21,7 +21,6 @@ export function ThemeToggle() {
 const NAV = [
   { to: "/palettes", label: "Palettes" },
   { to: "/brand-colors", label: "Brand Colors" },
-  { to: "/downloads", label: "Downloads" },
   { to: "/blog", label: "Blog" },
   { to: "/about", label: "About" },
 ] as const;
@@ -99,7 +98,6 @@ export function SiteHeader() {
               {NAV.map((n) => (
                 <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block rounded-lg px-2 py-2.5 text-sm hover:bg-accent">{n.label}</Link>
               ))}
-              <Link to="/giveaway" onClick={() => setOpen(false)} className="block rounded-lg px-2 py-2.5 text-sm hover:bg-accent">Giveaway</Link>
               <Link to="/changelog" onClick={() => setOpen(false)} className="block rounded-lg px-2 py-2.5 text-sm hover:bg-accent">Changelog</Link>
               <Link to="/sitemap" onClick={() => setOpen(false)} className="block rounded-lg px-2 py-2.5 text-sm hover:bg-accent">Sitemap</Link>
             </div>

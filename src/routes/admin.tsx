@@ -9,7 +9,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { LogoImage } from "@/components/site/Logo";
 import { ThemeToggle } from "@/components/site/SiteHeader";
 import { RichEditor } from "@/components/admin/RichEditor";
-import { DownloadManager } from '@/components/admin/DownloadManager';
 import { ToolContentManager } from "@/components/admin/ToolContentManager";
 import { download } from "@/components/site/ui-bits";
 import { Button } from "@/components/ui/button";
@@ -49,21 +48,19 @@ export const Route = createFileRoute("/admin")({
     }
     return { email: data.user.email, factorId };
   },
-  head: () => pageHead({ title: "Admin — LogoColorStudio", description: "Owner management for LogoColorStudio content, advertising and downloads.", path: "/admin", noindex: true }),
+  head: () => pageHead({ title: "Admin — LogoColorStudio", description: "Owner management for LogoColorStudio content and advertising.", path: "/admin", noindex: true }),
   component: Admin,
 });
 
 const TABS = [
   { id: "dash", label: "Dashboard", icon: LayoutDashboard },
   { id: "ads", label: "Ads Manager", icon: Megaphone },
-  { id: "downloads", label: "Downloads", icon: FileCog },
   { id: "blog", label: "Blog", icon: FileText },
   { id: "pages", label: "Pages", icon: FileCog },
   { id: "tools", label: "Tool pages", icon: Wrench },
   { id: "settings", label: "Settings", icon: Settings },
   { id: "subs", label: "Subscribers", icon: Users },
   { id: "msgs", label: "Messages", icon: Inbox },
-  { id: "giveaway", label: "Giveaway", icon: Users },
   { id: "referrals", label: "Referral links", icon: Link2 },
   { id: "team", label: "Admin access", icon: Users },
 ] as const;
@@ -98,14 +95,12 @@ function Admin() {
         <h1 className="mb-6 text-2xl font-bold">{TABS.find((t) => t.id === tab)?.label}</h1>
         {tab === "dash" && <Dashboard />}
         {tab === "ads" && <AdsManager />}
-        {tab === "downloads" && <DownloadSettings />}
         {tab === "blog" && <BlogManager />}
         {tab === "pages" && <PageManager />}
         {tab === "tools" && <ToolContentManager />}
         {tab === "settings" && <SettingsPanel />}
         {tab === "subs" && <Subscribers />}
         {tab === "msgs" && <Messages />}
-        {tab === "giveaway" && <Giveaway />}
         {tab === "referrals" && <ReferralManager />}
         {tab === "team" && owner && <TeamPanel />}
       </main>
@@ -254,14 +249,6 @@ function AdsManager() {
   );
 }
 
-function DownloadSettings() {
-  return <div className="space-y-5">
-    <DownloadManager />
-    <h2 className="border-t pt-6 font-semibold">Shared sponsor video</h2>
-    <SettingsFields keys={[["download_video_enabled", "Enable sponsored downloads (on / off)"], ["download_video_url", "Sponsor video URL (HTTPS MP4 or hosted video URL)"]]} />
-    <p className="text-sm text-muted-foreground">Use your own or an authorized sponsor's video. Do not paste AdSense or Google rewarded-ad code here: a downloadable ZIP is transferable and is not an eligible Google reward. Downloads stay locked until a video is configured. This page does not generate ad-network revenue or verify ad impressions.</p>
-  </div>;
-}
 
 function SettingsFields({ keys }: { keys: [string, string, boolean?][] }) {
   const qc = useQueryClient();
@@ -528,47 +515,3 @@ function TeamPanel() {
   );
 }
 
-function Giveaway() {
-  const { data, refetch } = useQuery({ queryKey: ["admin-giveaway"], queryFn: async () => (await supabase.from("giveaway_entries").select("*").order("created_at", { ascending: false })).data ?? [] });
-  const { data: winners, refetch: refetchWinners } = useQuery({ queryKey: ["admin-giveaway-winners"], queryFn: async () => (await supabase.from("giveaway_winners").select("*").order("month", { ascending: false })).data ?? [] });
-  const months = [...new Set((data ?? []).map((e) => e.month))];
-  const [month, setMonth] = useState("");
-  const m = month || months[0] || "";
-  const list = (data ?? []).filter((e) => e.month === m);
-  // The draw counts each wallet and each email once, so repeat entries never raise anyone's odds.
-  const eligible = (() => { const w = new Set<string>(), em = new Set<string>(); return [...list].reverse().filter((e) => { const a = e.wallet.toLowerCase(), b = e.email.toLowerCase(); if (w.has(a) || em.has(b)) return false; w.add(a); em.add(b); return true; }); })();
-  const [winner, setWinner] = useState<(typeof list)[number] | null>(null);
-  const [saving, setSaving] = useState(false);
-  const saved = (winners ?? []).find((w) => w.month === m);
-  const saveWinner = async () => {
-    setSaving(true);
-    // The draw runs in the database so nobody can choose or edit the winner.
-    const { data: drawn, error } = await supabase.rpc("draw_giveaway_winner", { _month: m });
-    setSaving(false);
-    if (error) return toast.error(error.code === "23505" ? "A winner is already saved for this month." : "Could not draw winner.");
-    const w = drawn?.[0];
-    if (w) setWinner({ ...list[0], name: w.name, email: w.email, wallet: w.wallet });
-    toast.success("Winner drawn and published on the giveaway page.");
-    refetchWinners();
-  };
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <select aria-label="Month" className="rounded-lg border bg-background px-3 py-2 text-sm" value={m} onChange={(e) => { setMonth(e.target.value); setWinner(null); }}>
-          {months.map((x) => <option key={x}>{x}</option>)}
-        </select>
-        <span className="text-sm text-muted-foreground">{list.length} entries · {eligible.length} unique wallets in draw</span>
-        <Button disabled={!eligible.length || !!saved || saving} onClick={saveWinner}>{saving ? "Drawing…" : "Draw & publish random winner"}</Button>
-      </div>
-      {saved && <div className="rounded-2xl border bg-card p-5"><p className="text-sm font-semibold">Published winner for {saved.month}: {saved.name}</p><p className="text-sm text-muted-foreground">{saved.email} · <span className="font-mono">{saved.wallet}</span></p></div>}
-      {winner && <div className="rounded-2xl border-2 border-primary bg-card p-5"><p className="font-semibold">Winner: {winner.name}</p><a href={`mailto:${winner.email}`} className="text-sm text-primary">{winner.email}</a><p className="mt-1 break-all font-mono text-sm">{winner.wallet}</p><p className="mt-2 text-sm text-muted-foreground">Published on the giveaway page.</p></div>}
-      {list.map((e) => (
-        <div key={e.id} className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-4 text-sm">
-          <span className="font-medium">{e.name}</span><span className="text-muted-foreground">{e.email}</span><span className="break-all font-mono text-xs">{e.wallet}</span>
-          <Button size="icon" variant="ghost" className="ml-auto" aria-label="Delete" onClick={async () => { await supabase.from("giveaway_entries").delete().eq("id", e.id); refetch(); }}><Trash2 /></Button>
-        </div>
-      ))}
-      {!list.length && <p className="text-sm text-muted-foreground">No entries yet.</p>}
-    </div>
-  );
-}

@@ -79,10 +79,10 @@ describe("Public URLs and sitemap", () => {
   it("emits noindex follow for excluded palettes", () => {
     expect(pageHead({ title: "Example", description: "Example", path: "/palette/example-70", noindex: true, follow: true }).meta.find(m => m.name === "robots")?.content).toBe("noindex, follow");
   });
-  it("includes downloads, generator and all 1,000 palette pages, and excludes admin and login", () => {
+  it("includes generator and all 1,000 palette pages, and excludes admin and login", () => {
     const paths = sitemapEntries([], []).map(u => new URL(u.loc).pathname);
-    expect(paths).toContain("/downloads");
-    expect(paths).toContain("/giveaway");
+    expect(paths).not.toContain("/downloads");
+    expect(paths).not.toContain("/giveaway");
     expect(paths).toContain("/sitemap");
     expect(paths).toContain("/tools/palette-generator");
     expect(paths).not.toContain("/admin");

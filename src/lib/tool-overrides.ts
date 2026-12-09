@@ -71,8 +71,6 @@ export const EDITABLE_PAGES = [
   { slug: "page-palettes", name: "Palettes gallery" },
   { slug: "page-brand-colors", name: "Brand Colors" },
   { slug: "page-blog", name: "Blog list" },
-  { slug: "page-downloads", name: "Downloads" },
-  { slug: "page-giveaway", name: "Giveaway" },
   { slug: "page-changelog", name: "Changelog" },
   { slug: "page-sitemap", name: "Site map" },
 ] as const;

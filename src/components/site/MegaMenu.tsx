@@ -102,9 +102,9 @@ export function MegaMenu({ open, onOpenChange }: { open: boolean; onOpenChange: 
                   <div className="mt-2 space-y-1">
                     {[
                       { to: "/palettes", label: "Palette gallery", icon: SwatchBook, color: "text-brand-blue" },
-                      { to: "/downloads", label: "Asset downloads", icon: Download, color: "text-brand-green" },
+                      { to: "/brand-colors", label: "Brand colors", icon: Download, color: "text-brand-green" },
                       { to: "/blog", label: "Latest posts", icon: Rss, color: "text-brand-orange" },
-                      { to: "/giveaway", label: "Monthly giveaway", icon: Gift, color: "text-brand-red" },
+                      { to: "/colors", label: "Color names", icon: Gift, color: "text-brand-red" },
                     ].map((l) => (
                       <Link
                         key={l.to}

@@ -26,8 +26,6 @@ const MAIN = [
   ["Blog", "/blog"],
   ["Brand Colors", "/brand-colors"],
   ["Color names", "/colors"],
-  ["Downloads", "/downloads"],
-  ["Giveaway", "/giveaway"],
   ["About", "/about"],
   ["Contact", "/contact"],
   ["Changelog", "/changelog"],
