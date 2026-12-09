@@ -25,11 +25,9 @@ function Page() {
   const o = toolOverride(ov, "page-blog");
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string | null>(null);
-  const [tag, setTag] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const cats = [...new Set(posts.map((p) => p.category))];
-  const tags = [...new Set(posts.flatMap((p) => p.tags))];
-  const list = useMemo(() => posts.filter((p) => (!cat || p.category === cat) && (!tag || p.tags.includes(tag)) && (!q || (p.title + p.excerpt).toLowerCase().includes(q.toLowerCase()))), [posts, q, cat, tag]);
+  const list = useMemo(() => posts.filter((p) => (!cat || p.category === cat) && (!q || (p.title + p.excerpt).toLowerCase().includes(q.toLowerCase()))), [posts, q, cat]);
   const pages = Math.max(1, Math.ceil(list.length / PER));
   const items = list.slice((page - 1) * PER, page * PER);
   return (
@@ -44,9 +42,6 @@ function Page() {
           {[null, ...cats].map((c) => <Button variant={cat === c ? "default" : "outline"} key={c ?? "all"} onClick={() => { setCat(c); setPage(1); }}>{c ?? "All"}</Button>)}
         </div>
         <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Search articles" placeholder="Search articles" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="w-64 pl-9" /></div>
-      </div>
-      <div className="mt-3 flex flex-wrap gap-2 text-xs">
-        {tags.map((t) => <Button size="sm" variant={tag === t ? "default" : "secondary"} key={t} onClick={() => setTag(tag === t ? null : t)}>{t.replace(/^#+/, "")}</Button>)}
       </div>
       </section>
       <section aria-labelledby="article-list" className="mt-10">
