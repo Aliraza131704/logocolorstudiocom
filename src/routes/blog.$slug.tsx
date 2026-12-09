@@ -88,7 +88,7 @@ function Page() {
             <a className="rounded-full border p-2" aria-label="Share on LinkedIn" target="_blank" rel="noopener noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(share)}&title=${encodeURIComponent(post.title)}`}><Linkedin className="size-4" /></a>
             <a className="rounded-full border p-2" aria-label="Share on Facebook" target="_blank" rel="noopener noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(share)}&quote=${encodeURIComponent(post.title)}`}><Facebook className="size-4" /></a>
             <Button variant="outline" size="icon" aria-label="Copy link" onClick={() => copyText(share, "Link copied")}><Link2 className="size-4" /></Button>
-            <div className="ml-auto flex flex-wrap gap-1">{post.tags.map((t) => <span key={t} className="rounded-full bg-muted px-3 py-1 text-xs">#{t}</span>)}</div>
+            <div className="ml-auto flex flex-wrap gap-1">{post.tags.map((t) => <span key={t} className="rounded-full bg-muted px-3 py-1 text-xs">{t.replace(/^#+/, "")}</span>)}</div>
           </div>
           <div className="mx-auto mt-8 flex max-w-3xl items-center gap-4 rounded-2xl border bg-card p-5">
             {EDITORIAL_AUTHOR.photo && <img src={EDITORIAL_AUTHOR.photo} alt={author} width={64} height={64} className="size-16 rounded-full object-cover" />}

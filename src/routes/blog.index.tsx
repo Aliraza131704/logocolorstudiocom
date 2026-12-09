@@ -46,7 +46,7 @@ function Page() {
         <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Search articles" placeholder="Search articles" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="w-64 pl-9" /></div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2 text-xs">
-        {tags.map((t) => <Button size="sm" variant={tag === t ? "default" : "secondary"} key={t} onClick={() => setTag(tag === t ? null : t)}>#{t}</Button>)}
+        {tags.map((t) => <Button size="sm" variant={tag === t ? "default" : "secondary"} key={t} onClick={() => setTag(tag === t ? null : t)}>{t.replace(/^#+/, "")}</Button>)}
       </div>
       </section>
       <section aria-labelledby="article-list" className="mt-10">
