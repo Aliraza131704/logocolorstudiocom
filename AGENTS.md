@@ -38,3 +38,4 @@
 - Giveaway and asset-download pages were removed for AdSense compliance (owner request, Dec 2026); their tables stay but no public route, link, form kind or admin tab may reference them.
 - Cookie consent uses src/lib/consent.ts (Google Consent Mode v2 defaults first in the root head); tools that ignore Consent Mode, such as Clarity, load only after canTrack("analytics").
 - Palette and brand pages share ColorPairings (src/lib/color-pairings.ts): roles and readable pairs are computed from each set's own colors, never templated filler.
+- Palette industry recommendations and design examples are computed from each palette's traits in src/lib/palette-industries.ts (PaletteIndustries component); never hand-written per palette.

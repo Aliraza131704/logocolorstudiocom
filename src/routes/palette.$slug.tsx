@@ -14,6 +14,7 @@ import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { AdSlot } from "@/components/site/AdSlot";
 import { ColorPairings } from "@/components/site/ColorPairings";
+import { PaletteIndustries } from "@/components/site/PaletteIndustries";
 import { paletteMeta } from "@/lib/page-meta";
 
 export const Route = createFileRoute("/palette/$slug")({
@@ -86,6 +87,7 @@ function Page() {
         <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="p-3">Color</th><th className="p-3">White text</th><th className="p-3">Black text</th></tr></thead><tbody>{p.colors.map(c => <tr key={c} className="border-b"><th className="p-3 font-mono"><span className="mr-2 inline-block size-4 border align-middle" style={{ backgroundColor: c }} />{c}</th>{["#FFFFFF", "#000000"].map(text => { const ratio = contrastRatio(c, text); return <td key={text} className="p-3">{ratio.toFixed(2)}:1 · {ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "Large text only" : "Fails AA"}</td>; })}</tr>)}</tbody></table></div>
       </section>
       <ColorPairings colors={p.colors} name={p.name} />
+      <PaletteIndustries colors={p.colors} name={p.name} roles={editorial} />
       <AdSlot position="in_content" className="mt-10" />
       <section className="mt-12">
         <h2 className="text-2xl font-bold">Similar palettes</h2>
