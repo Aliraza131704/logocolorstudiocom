@@ -25,7 +25,7 @@ const RULES: Rule[] = [
   { id: "health", name: "Healthcare and wellness", hues: ["blue", "teal", "green"], examples: ["Clinic appointment website", "Telehealth app screens", "Pharmacy packaging labels"],
     test: t => [[t.saturation < 65, "calm, moderate saturation feels trustworthy rather than loud"], [t.lightness > 50, "light overall tones keep screens clean and clinical"]] },
   { id: "finance", name: "Finance and fintech", hues: ["blue", "neutral", "teal"], examples: ["Banking dashboard", "Investment app onboarding", "Annual report charts"],
-    test: t => [[t.saturation < 55, "restrained saturation signals stability"], [t.maxContrast >= 7, "AAA-level contrast suits dense numbers and tables"]] },
+    test: t => [[t.saturation < 55, "restrained saturation signals stability"], [t.maxContrast >= 7, "at least one pair reaches 7:1 for normal text; every other combination still needs checking"]] },
   { id: "food", name: "Food and restaurants", hues: ["red", "orange", "yellow"], examples: ["Restaurant menu and ordering site", "Delivery app promo banners", "Takeaway packaging"],
     test: t => [[t.saturation > 60, "high saturation reads as appetising and energetic"], [!t.dark, "it stays bright enough for food photography to pop"]] },
   { id: "beauty", name: "Fashion and beauty", hues: ["pink", "purple", "red"], examples: ["Cosmetics product pages", "Salon booking app", "Lookbook and social campaign posts"],
@@ -37,7 +37,7 @@ const RULES: Rule[] = [
   { id: "kids", name: "Kids and education", hues: ["yellow", "orange", "green", "blue", "pink"], examples: ["Learning app screens", "Classroom posters", "Toy packaging"],
     test: t => [[t.spread >= 4, `${t.spread} different hue families make it playful`], [t.saturation > 60, "bright saturation feels friendly and lively"]] },
   { id: "gaming", name: "Gaming and entertainment", hues: ["purple", "pink", "blue", "teal"], examples: ["Game launcher UI", "Streaming overlays", "Event and festival posters"],
-    test: t => [[t.dark, "a dark base suits screens viewed for long sessions"], [t.saturation > 65, "intense accents work like glowing highlights"]] },
+    test: t => [[t.dark, "a dark base is one possible direction for entertainment interfaces; test it in the intended viewing conditions"], [t.saturation > 65, "intense accents work like glowing highlights"]] },
   { id: "realestate", name: "Real estate and interiors", hues: ["neutral", "orange", "yellow", "green"], examples: ["Property listing website", "Interior studio portfolio", "Brochures and sign boards"],
     test: t => [[t.saturation < 45, "low saturation lets photos of spaces lead"], [t.spread <= 3, "a narrow hue range feels cohesive and calm"]] },
   { id: "travel", name: "Travel and hospitality", hues: ["teal", "blue", "orange", "yellow"], examples: ["Hotel booking site", "Travel itinerary app", "Resort signage and brochures"],
@@ -56,7 +56,10 @@ export function industryFits(colors: string[], limit = 3): IndustryFit[] {
     const matched = families.filter(f => r.hues.includes(f)).length;
     const checks = r.test(t);
     const passed = checks.filter(([ok]) => ok).map(([, why]) => why);
-    const reasons = [...(matched ? [`${matched} of ${colors.length} colors fall in its typical hue range (${[...new Set(families.filter(f => r.hues.includes(f)))].join(", ")})`] : []), ...passed];
+    const reasons = [matched
+      ? `${matched} of ${colors.length} colors fall in this direction's editorial hue range (${[...new Set(families.filter(f => r.hues.includes(f)))].join(", ")})`
+      : "No colors fall in this direction's editorial hue range, so treat it as an experiment rather than a natural match",
+      ...passed];
     return { id: r.id, name: r.name, score: matched / colors.length * 2 + passed.length, reasons, examples: r.examples };
   }).sort((a, b) => b.score - a.score).slice(0, limit);
 }

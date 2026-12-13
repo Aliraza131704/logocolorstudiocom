@@ -211,7 +211,7 @@ export function exportPalette(colors: string[], format: ExportFormat, name = "br
     case "scss":
       return colors.map((c, i) => `$${keys[i]}: ${c};`).join("\n");
     case "tailwind":
-      return `// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n        ${name}: {\n${colors.map((c, i) => `          ${(i + 1) * 100}: "${c}",`).join("\n")}\n        },\n      },\n    },\n  },\n};`;
+      return `// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n        ${JSON.stringify(name)}: {\n${colors.map((c, i) => `          ${(i + 1) * 100}: "${c}",`).join("\n")}\n        },\n      },\n    },\n  },\n};`;
     case "json":
       return JSON.stringify(
         Object.fromEntries(colors.map((c, i) => [keys[i], { hex: c, rgb: fmtRgb(c), hsl: fmtHsl(c) }])),

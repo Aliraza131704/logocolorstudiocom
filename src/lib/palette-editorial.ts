@@ -1,5 +1,5 @@
 import { getAllPalettes, PALETTE_TAGS, type Palette } from "./palettes";
-import { contrastRatio, hexToHsl } from "./color";
+import { analyzePalette } from "./palette-analysis";
 
 const featured = PALETTE_TAGS.flatMap(tag => getAllPalettes().filter(p => p.tags[0] === tag && !/-\d+$/.test(p.slug)).slice(0, 15));
 const featuredSlugs = new Set(featured.map(p => p.slug));
@@ -24,12 +24,21 @@ const styles: Record<string, { mood: string; uses: string[] }> = {
 };
 export function paletteEditorial(p: Palette) {
   const style = styles[p.tags[0]] ?? styles.Brand;
-  const ordered = [...p.colors].sort((a, b) => hexToHsl(a).l - hexToHsl(b).l);
-  const dark = ordered[0];
-  const light = ordered.at(-1) ?? dark;
-  const accent = [...p.colors].sort((a, b) => hexToHsl(b).s - hexToHsl(a).s)[0];
+  const analysis = analyzePalette(p.colors);
+  const { dark, light, accent, strongest } = analysis;
+  const limitation = analysis.needsNeutralText
+    ? "No two colors in this set meet 4.5:1 for normal text. Use them for surfaces and decoration, and add a separately verified neutral for readable copy."
+    : "Saturation identifies a possible accent, not a readable button or link by itself. Check every final foreground and background pair, including hover and focus states.";
+  const guidance = analysis.needsNeutralText
+    ? `Start with ${light} as a decorative surface and keep body copy in an external neutral. Do not place small text in ${accent} merely because it is the most saturated color.`
+    : `Start with ${light} as a candidate surface and ${dark} as a candidate text color, then confirm their exact pairing below. Reserve ${accent} for emphasis after checking it on the final control background.`;
   return {
-    description: `${p.name} pairs ${p.colors[0]} with ${p.colors.slice(1, 3).join(" and ")} for a ${style.mood} impression. Its darkest shade, ${dark}, anchors the composition while ${light} supplies the lightest counterpoint; ${accent} is the strongest saturation accent. The ${contrastRatio(dark, light).toFixed(2)}:1 contrast between the endpoints helps determine whether those two shades belong in text, decoration, or separate surfaces.`,
-    uses: style.uses, dark, light, accent,
+    description: `${p.name} is a five-color palette with an impression described as ${style.mood}: ${p.colors.join(", ")}. Its strongest internal pair is ${strongest.a} with ${strongest.b} at ${strongest.ratio.toFixed(2)}:1. ${analysis.aaPairs.length} of ${analysis.pairs.length} unique pairs meet the 4.5:1 threshold for normal text.`,
+    guidance,
+    limitation,
+    uses: style.uses,
+    dark,
+    light,
+    accent,
   };
 }

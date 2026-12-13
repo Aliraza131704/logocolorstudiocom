@@ -7,7 +7,8 @@ import { ExportBox, savePalette } from "@/components/site/tool-parts";
 import { Breadcrumbs, breadcrumbLd } from "@/components/site/ui-bits";
 import { likesQuery, useLike } from "@/components/site/PaletteGallery";
 import { Button } from "@/components/ui/button";
-import { contrastRatio, hexToHsl, readableOn } from "@/lib/color";
+import { contrastRatio, hexToHsl } from "@/lib/color";
+import { similarPalettes } from "@/lib/palette-analysis";
 import { hasPaletteShareImage, paletteEditorial } from "@/lib/palette-editorial";
 import { paletteTextColor } from "@/lib/palette-presentation";
 import { pageHead } from "@/lib/seo";
@@ -43,9 +44,8 @@ function Page() {
   const p = Route.useLoaderData();
   const { data: likes = {} } = useQuery(likesQuery);
   const { mine, like } = useLike();
-  const similar = getAllPalettes().filter((x) => x.slug !== p.slug && x.tags[0] === p.tags[0]).slice(0, 6);
+  const similar = similarPalettes(p, getAllPalettes());
   const hues = [...new Set(p.colors.map((c) => hueName(hexToHsl(c).h)))];
-  const best = Math.max(...p.colors.flatMap((a) => p.colors.map((b) => contrastRatio(a, b))));
   const editorial = paletteEditorial(p);
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -65,9 +65,10 @@ function Page() {
       <article className="prose-content mt-12">
         <h2>About the {p.name} palette</h2>
         <p>{editorial.description}</p>
-        <p>{p.name} is a {p.tags[0].toLowerCase()} color palette built from {hues.join(", ")} tones. It contains five colors: {p.colors.join(", ")}. The strongest contrast pair in the palette reaches {best.toFixed(1)}:1, {best >= 4.5 ? "which is enough for readable body text (WCAG AA)" : "so pair it with a darker neutral for body text"}.</p>
+        <p>The set combines {hues.join(", ")} tones in the {p.tags[0].toLowerCase()} style. The contrast measurements below use the actual color values, not the palette name or industry suggestion.</p>
         <h3>How to use it</h3>
-        <p>Use the darkest shade for text or backgrounds, the most saturated color for buttons and links, and lighter tones for surfaces and highlights. Copy the CSS variables above, or check any pair in the <Link to="/tools/contrast-checker">Contrast Checker</Link>.</p>
+        <p>{editorial.guidance}</p>
+        <p><strong>Limitation:</strong> {editorial.limitation} Copy the CSS variables above, or verify a final pair in the <Link to="/tools/contrast-checker">Contrast Checker</Link>.</p>
       </article>
       <AdSlot position="below_tool" className="mt-10" />
       <section className="mt-10" aria-labelledby="palette-uses">
@@ -84,7 +85,7 @@ function Page() {
       <section className="mt-10" aria-labelledby="palette-contrast">
         <h2 id="palette-contrast" className="text-2xl font-bold">Contrast against white and black</h2>
         <p className="mt-2 text-muted-foreground">Normal text needs 4.5:1 for AA or 7:1 for AAA. Large text needs 3:1 for AA.</p>
-        <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="p-3">Color</th><th className="p-3">White text</th><th className="p-3">Black text</th></tr></thead><tbody>{p.colors.map(c => <tr key={c} className="border-b"><th className="p-3 font-mono"><span className="mr-2 inline-block size-4 border align-middle" style={{ backgroundColor: c }} />{c}</th>{["#FFFFFF", "#000000"].map(text => { const ratio = contrastRatio(c, text); return <td key={text} className="p-3">{ratio.toFixed(2)}:1 · {ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "Large text only" : "Fails AA"}</td>; })}</tr>)}</tbody></table></div>
+        <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="p-3">Color</th><th className="p-3">White text</th><th className="p-3">Black text</th></tr></thead><tbody>{p.colors.map(c => <tr key={c} className="border-b"><th className="p-3 font-mono"><span className="mr-2 inline-block size-4 border align-middle" style={{ backgroundColor: c }} />{c}</th>{["#FFFFFF", "#000000"].map(text => { const ratio = contrastRatio(c, text); return <td key={text} className="p-3">{[3, 4.5, 7].some(threshold => Math.abs(ratio - threshold) < 0.05) ? ratio.toFixed(3) : ratio.toFixed(2)}:1 · {ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "Large text only" : "Fails AA"}</td>; })}</tr>)}</tbody></table></div>
       </section>
       <ColorPairings colors={p.colors} name={p.name} />
       <PaletteIndustries colors={p.colors} name={p.name} roles={editorial} />

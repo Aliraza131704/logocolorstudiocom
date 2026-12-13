@@ -19,8 +19,10 @@ export async function copyText(text: string, label = "Copied") {
   try {
     await navigator.clipboard.writeText(text);
     toast.success(label);
+    return true;
   } catch {
     toast.error("Copy failed");
+    return false;
   }
 }
 
@@ -33,7 +35,7 @@ export function CopyButton({ text, label, className, size = "icon" }: { text: st
       size={size}
       className={cn(size === "icon" && "h-8 w-8", className)}
       aria-label={`Copy ${label ?? text}`}
-      onClick={() => { copyText(text, `Copied ${label ?? text}`); setOk(true); setTimeout(() => setOk(false), 1200); }}
+      onClick={async () => { if (await copyText(text, `Copied ${label ?? text}`)) { setOk(true); setTimeout(() => setOk(false), 1200); } }}
     >
       {ok ? <Check /> : <Copy />} {size === "sm" && (label ?? "Copy")}
     </Button>

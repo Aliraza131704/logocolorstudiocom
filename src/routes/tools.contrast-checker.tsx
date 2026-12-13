@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, Check, X } from "lucide-react";
 import { ToolLayout } from "@/components/site/ToolLayout";
 import { ToolGuide } from "@/components/site/ToolGuide";
@@ -30,12 +30,17 @@ export const Route = createFileRoute("/tools/contrast-checker")({
 
 function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   const [text, setText] = useState(value);
+  const emitted = useRef(value);
+  useEffect(() => {
+    if (value !== emitted.current) { emitted.current = value; setText(value); }
+  }, [value]);
+  const pick = (next: string) => { emitted.current = next; setText(next); onChange(next); };
   return (
     <div>
       <label className="text-sm font-medium" htmlFor={label}>{label}</label>
       <div className="mt-2 flex gap-2">
-        <input type="color" aria-label={`${label} picker`} value={value} onChange={(e) => { onChange(e.target.value.toUpperCase()); setText(e.target.value.toUpperCase()); }} className="h-11 w-14 cursor-pointer rounded-lg border bg-transparent" />
-        <Input id={label} value={text} onChange={(e) => { setText(e.target.value); const n = normalizeHex(e.target.value); if (n) onChange(n); }} className="h-11 font-mono" maxLength={7} />
+        <input type="color" aria-label={`${label} picker`} value={value} onChange={(e) => pick(e.target.value.toUpperCase())} className="h-11 w-14 cursor-pointer rounded-lg border bg-transparent" />
+        <Input id={label} value={text} onChange={(e) => { setText(e.target.value); const n = normalizeHex(e.target.value); if (n) { emitted.current = n; onChange(n); } }} className="h-11 font-mono" maxLength={7} />
       </div>
     </div>
   );
@@ -66,9 +71,9 @@ function Page() {
     <ToolLayout override={o} slug="contrast-checker" title={TOOL_GUIDES["contrast-checker"].title} intro="Test any text and background pair against WCAG 2.2 accessibility levels." faqs={FAQS} about={<About />}>
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-5 rounded-2xl border bg-card p-6">
-          <ColorField key={`f${fg}`} label="Text color" value={fg} onChange={setFg} />
+          <ColorField key="foreground" label="Text color" value={fg} onChange={setFg} />
           <Button variant="outline" size="sm" onClick={() => { setFg(bg); setBg(fg); }}><ArrowLeftRight /> Swap</Button>
-          <ColorField key={`b${bg}`} label="Background color" value={bg} onChange={setBg} />
+          <ColorField key="background" label="Background color" value={bg} onChange={setBg} />
           <div className="rounded-2xl bg-muted p-6 text-center">
             <p className="text-sm text-muted-foreground">Contrast ratio</p>
             <p className="font-display text-5xl font-extrabold">{r.toFixed(2)}:1</p>

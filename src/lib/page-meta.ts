@@ -42,10 +42,10 @@ export const PAGE_META = {
     ogDescription: "Color extractors, palette generator, contrast checker and theme detectors. All free.",
   },
   "/tools/logo-extractor": {
-    title: "Logo Color Changer & HEX Code Extractor | LogoColorStudio",
-    description: "Upload any logo to get its exact HEX, RGB and HSL color codes, then change its colors online. Free, works in your browser and needs no signup. Try it free.",
-    ogTitle: "Logo Color Changer & HEX Code Extractor",
-    ogDescription: "Get the exact HEX codes from any logo and change its colors online. Free, no signup.",
+    title: "Logo Color Extractor: HEX, RGB & HSL | LogoColorStudio",
+    description: "Upload a logo to extract representative HEX, RGB and HSL values, then export CSS or build a separate interface theme. Free, private and no signup required.",
+    ogTitle: "Logo Color Extractor: HEX, RGB & HSL Values",
+    ogDescription: "Extract representative colors from a logo in your browser and export them free.",
   },
   "/tools/website-extractor": {
     title: "Website Color Extractor: Colors & Fonts | LogoColorStudio",

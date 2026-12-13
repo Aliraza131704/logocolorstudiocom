@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PaletteRow } from "@/components/site/PaletteRow";
 import { ToolGuide } from "@/components/site/ToolGuide";
 import { TOOL_GUIDES } from "@/lib/tool-guide-content";
-import { loadPalette, savePalette, paletteToPng } from "@/components/site/tool-parts";
+import { loadFavoritePalettes, loadPalette, savePalette, paletteToPng } from "@/components/site/tool-parts";
 import { Breadcrumbs, FaqList, copyText, download, faqLd, type Faq } from "@/components/site/ui-bits";
 import { AdSlot } from "@/components/site/AdSlot";
 import { HARMONIES, adjust, exportPalette, harmony, normalizeHex, randomHex, readableOn, type Harmony } from "@/lib/color";
@@ -29,7 +29,7 @@ const PREVIEW_CARDS = [
 ];
 
 export function PaletteGeneratorPage() {
-  const [logoColors, setLogoColors] = useState<string[] | null>(null);
+  const [logoColors, setLogoColors] = useState<string[] | null | undefined>(undefined);
   const [removed, setRemoved] = useState<Record<string, number[]>>({});
   useEffect(() => { setLogoColors(loadPalette()); logEvent("tool", "palette-generator"); }, []);
   const base = logoColors?.[0] ?? "#0A8CFF";
@@ -62,7 +62,7 @@ export function PaletteGeneratorPage() {
 
         <AdSlot position="between_palettes" />
 
-        <Generator initial={logoColors} />
+        {logoColors !== undefined && <Generator initial={logoColors} />}
 
         <div className="mt-10"><Button asChild variant="outline"><Link to="/palettes">Browse the palette gallery</Link></Button></div>
 
@@ -83,13 +83,15 @@ function Generator({ initial }: { initial: string[] | null }) {
   const [sat, setSat] = useState(0);
   const [drag, setDrag] = useState<number | null>(null);
   const [favs, setFavs] = useState<string[][]>([]);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const shared = new URLSearchParams(window.location.search).get("c");
     const fromUrl = shared?.split("-").map((h) => normalizeHex(h)).filter(Boolean) as string[] | undefined;
     const start = fromUrl?.length ? fromUrl : initial;
     if (start?.length) { setColors(start.slice(0, 5)); setLocked(start.slice(0, 5).map(() => false)); }
-    setFavs(JSON.parse(localStorage.getItem("lcs-favs") ?? "[]"));
+    setFavs(loadFavoritePalettes());
+    setReady(true);
   }, [initial]);
 
   const shown = colors.map((c) => adjust(c, bright, sat));
@@ -120,10 +122,12 @@ function Generator({ initial }: { initial: string[] | null }) {
   };
   const saveFav = () => {
     const next = [shown, ...favs].slice(0, 30);
-    setFavs(next); localStorage.setItem("lcs-favs", JSON.stringify(next)); toast.success("Saved to favorites");
+    setFavs(next);
+    try { localStorage.setItem("lcs-favs", JSON.stringify(next)); toast.success("Saved to favorites"); }
+    catch { toast.error("Could not save favorites in this browser"); }
   };
   const share = () => copyText(`${absoluteUrl("/tools/palette-generator")}?c=${shown.map((c) => c.slice(1)).join("-")}`, "Share link copied");
-  useEffect(() => { savePalette(shown); }, [shown.join()]);
+  useEffect(() => { if (ready) savePalette(shown); }, [shown.join(), ready]);
 
   return (
     <section className="mt-16 notranslate" translate="no" aria-labelledby="gen">

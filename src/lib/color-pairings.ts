@@ -17,7 +17,7 @@ export function colorPairings(colors: string[]): Pairing[] {
     const pick = (list: string[]) => list.reduce((best, x) => (contrastRatio(c, x) > contrastRatio(c, best) ? x : best), list[0]);
     let partner = inSet.length ? pick(inSet) : pick(own);
     if (contrastRatio(c, partner) < 4.5) partner = pick(own);
-    const ratio = Math.round(contrastRatio(c, partner) * 100) / 100;
+    const ratio = contrastRatio(c, partner);
     return { color: c, role, partner, ratio, level: wcagLevel(ratio) };
   });
 }

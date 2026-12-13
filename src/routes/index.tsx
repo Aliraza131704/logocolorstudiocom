@@ -23,7 +23,7 @@ const FAQS: Faq[] = [
   { q: "Is LogoColorStudio free?", a: "Yes. Every tool is free to use with no sign-up required." },
   { q: "Which image formats are supported?", a: "PNG, JPG, WebP, SVG and GIF logos up to 10 MB. Transparent PNG or SVG give the cleanest results." },
   { q: "Are my uploaded logos stored?", a: "No. Logo color extraction runs entirely in your browser, so your files never leave your device." },
-  { q: "How accurate is the color extraction?", a: "We cluster every opaque pixel and ignore anti-aliased edges, so the returned colors match the real brand colors to the exact HEX value in most logos." },
+  { q: "How accurate is the color extraction?", a: "We cluster opaque pixels to estimate representative HEX values. Antialiasing, compression and resizing can shift the results, so confirm critical colors against the original brand specification." },
   { q: "What export formats are available?", a: "CSS variables, SCSS variables, Tailwind config, JSON and PNG palette images." },
   { q: "Can I check accessibility?", a: "Yes. The Contrast Checker tests every color pair against WCAG 2.2 AA and AAA for normal and large text." },
 ];

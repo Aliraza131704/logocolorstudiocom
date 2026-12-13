@@ -1,3 +1,11 @@
+# Current quality work (December 13)
+- [x] Establish a clean baseline: 166 existing tests pass and the homepage is indexed in Search Console (84 clicks and 16,350 impressions in the latest 28 complete days).
+- [ ] Correct palette accessibility calculations, misleading claims and repetitive guidance without changing any palette colors or slugs.
+- [ ] Add measured palette-specific roles, limitations, industry directions and honest illustrative mockups; verify representative pages on desktop and mobile.
+- [ ] Exercise all 10 tool workflows, including local uploads, calculations, exports, failures and mobile layouts; fix confirmed defects only.
+- [ ] Review published blog posts and correct confidently verified accuracy or helpfulness issues without inventing sources.
+- [ ] Keep Google Consent Mode ahead of AdSense and identify the owner-only Google-certified CMP setup step; do not claim legal or AdSense compliance.
+
 # Asset downloads
 ## IndexNow
 - [x] Serve the uploaded verification file verbatim and notify changed canonical blog/page/tool URLs from authenticated saves only.

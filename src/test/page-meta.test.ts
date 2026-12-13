@@ -45,8 +45,8 @@ describe("Search titles and descriptions", () => {
   });
   it("sends the social copy to Open Graph and the search copy to the title tag", () => {
     const head = pageHead({ ...PAGE_META["/tools/logo-extractor"], path: "/tools/logo-extractor" });
-    expect(head.meta.find((m) => "title" in m)?.title).toBe("Logo Color Changer & HEX Code Extractor | LogoColorStudio");
-    expect(head.meta.find((m) => m.property === "og:title")?.content).toBe("Logo Color Changer & HEX Code Extractor");
+    expect(head.meta.find((m) => "title" in m)?.title).toBe("Logo Color Extractor: HEX, RGB & HSL | LogoColorStudio");
+    expect(head.meta.find((m) => m.property === "og:title")?.content).toBe("Logo Color Extractor: HEX, RGB & HSL Values");
   });
   it("lets an owner-edited title from Admin replace both search and social titles", () => {
     const m = withMeta({ metaTitle: "Owner title", metaDescription: "Owner text" } as never, PAGE_META["/"]);

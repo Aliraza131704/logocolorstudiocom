@@ -3,7 +3,7 @@ import { Loader2, Lock, LockOpen, X, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CopyButton, download } from "./ui-bits";
-import { exportPalette, fmtHsl, fmtRgb, readableOn, type ExportFormat } from "@/lib/color";
+import { exportPalette, fmtHsl, fmtRgb, normalizeHex, type ExportFormat } from "@/lib/color";
 import { cn } from "@/lib/utils";
 import { paletteTextColor } from "@/lib/palette-presentation";
 
@@ -80,13 +80,27 @@ export function ResultSkeleton() {
   );
 }
 
+export function validPalette(value: unknown): value is string[] {
+  return Array.isArray(value) && value.length > 0 && value.length <= 10 && value.every(color => typeof color === "string" && normalizeHex(color) === color);
+}
+
 export function savePalette(colors: string[]) {
-  const all = JSON.parse(localStorage.getItem("lcs-current-palette") ?? "null");
-  localStorage.setItem("lcs-current-palette", JSON.stringify(colors));
-  return all;
+  const previous = loadPalette();
+  try { localStorage.setItem("lcs-current-palette", JSON.stringify(colors)); } catch { /* Storage is optional; the current workspace remains usable. */ }
+  return previous;
 }
 export function loadPalette(): string[] | null {
-  try { return JSON.parse(localStorage.getItem("lcs-current-palette") ?? "null"); } catch { return null; }
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem("lcs-current-palette") ?? "null");
+    return validPalette(value) ? value : null;
+  } catch { return null; }
+}
+
+export function loadFavoritePalettes(): string[][] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem("lcs-favs") ?? "[]");
+    return Array.isArray(value) ? value.filter(validPalette).map(colors => colors.slice(0, 5)).slice(0, 30) : [];
+  } catch { return []; }
 }
 
 export function paletteToPng(colors: string[], name = "palette") {

@@ -119,7 +119,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       { children: CONSENT_DEFAULTS },
       { children: THEME_SCRIPT },
-      { async: true, src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1336254105344691", crossOrigin: "anonymous" },
       { type: "application/ld+json", children: JSON.stringify(ORG_LD) },
       { type: "application/ld+json", children: JSON.stringify(SITE_LD) },
     ],
@@ -149,6 +148,15 @@ function RootComponent() {
   const { pathname } = useLocation();
   const bare = pathname.startsWith("/admin") || pathname.startsWith("/login");
   useEffect(() => { if (!bare) logEvent("visit", pathname); }, [pathname, bare]);
+  useEffect(() => {
+    const src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1336254105344691";
+    if (document.head.querySelector(`script[src="${src}"]`)) return;
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = src;
+    script.crossOrigin = "anonymous";
+    document.head.appendChild(script);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
